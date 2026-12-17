@@ -6,13 +6,13 @@
   --color-paper: #fafafa;
   --color-ink: #0a0a0b;
   --color-soft: #2e3440;
-  --color-muted: #565f6e;
-  --color-faint: #7c8595;
+  --color-muted: #4b5563;
+  --color-faint: #5b6472;
   --color-line: #e5e7eb;
   --color-accent: #0a4dff;
   --color-accent-bright: #0a4dff;
-  --radius-card: 1rem;
-  --radius-panel: 1.25rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
   --ease-out-house: cubic-bezier(0.22, 1, 0.36, 1);
 }
 :root {
@@ -21,7 +21,7 @@
   --duration-standard: 350ms;
   --duration-expressive: 700ms;
   --ease-out-house: cubic-bezier(0.22, 1, 0.36, 1);
-  --shell-max: 80rem;
+  --shell-max: 90rem;
   --shell-pad: clamp(1.25rem, 4vw, 2.5rem);
   --mx: 50%;
   --my: 35%;
@@ -40,8 +40,8 @@ body {
 .shell { margin-inline: auto; width: 100%; max-width: var(--shell-max); padding-inline: var(--shell-pad); }
 
 /* Dense, structured sections on one continuous light field. */
-.stage { position: relative; padding-block: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--color-line); }
-main > section.stage:first-of-type { padding-top: clamp(3rem, 6vw, 5rem); }
+.stage { position: relative; padding-block: clamp(2.5rem, 4.5vw, 4rem); border-top: 1px solid var(--color-line); }
+main > section.stage:first-of-type { padding-top: clamp(2.5rem, 4.5vw, 4rem); }
 .eyebrow {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--color-accent);
@@ -81,6 +81,9 @@ main > section.stage:first-of-type { padding-top: clamp(3rem, 6vw, 5rem); }
   -webkit-mask-image: radial-gradient(90% 85% at 50% 40%, black 25%, transparent 100%);
 }
 
+/* SOC loop: dashes travel the ring (killed by reduced-motion below). */
+@keyframes soc-flow { to { stroke-dashoffset: -28; } }
+.soc-flow { animation: soc-flow 1.6s linear infinite; }
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vt-out calc(var(--duration-standard) * 0.7) ease both; }
 ::view-transition-new(root) { animation: vt-in var(--duration-standard) var(--ease-out-house) both; }

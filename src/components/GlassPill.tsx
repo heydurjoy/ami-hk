@@ -89,7 +89,6 @@ export default function GlassPill() {
     `Project type: ${projectType}`,
     `Timeline: ${timeline}`,
     `Sites: ${sites}`,
-    "Design • Source • Integrate • Deliver",
   ].join("\n");
 
   const close = () => {
@@ -161,7 +160,7 @@ export default function GlassPill() {
 
   return (
     <div
-      className="relative flex min-h-[26rem] items-center justify-center overflow-hidden rounded-[2.5rem] px-6 py-12"
+      className="relative grid overflow-hidden rounded-xl border border-line bg-white lg:grid-cols-[1fr_1.15fr]"
       style={{ perspective: 900 }}
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== "mouse") return;
@@ -174,16 +173,28 @@ export default function GlassPill() {
         ry.set(0);
       }}
     >
-      {/* Cool blurred backdrop so the glass has something to refract. */}
-      <div aria-hidden className="absolute inset-0 bg-[#f1f4f9]" />
-      <div aria-hidden className="absolute -left-16 top-6 h-56 w-56 rounded-full bg-[#0a4dff]/10 blur-3xl" />
-      <div aria-hidden className="absolute -right-10 bottom-0 h-64 w-64 rounded-full bg-teal-300/30 blur-3xl" />
-      <motion.div
-        aria-hidden
-        className="absolute left-1/3 top-10 h-32 w-32 rounded-full bg-indigo-400/35 blur-3xl"
-        animate={reduce ? undefined : { x: [0, 40, 0], y: [0, 24, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-      />
+      <div className="p-7 sm:p-10">
+        <p className="eyebrow">Enquiry</p>
+        <h3 className="mt-4 text-3xl font-light leading-tight text-ink">Shape the enquiry in three choices.</h3>
+        <p className="mt-4 leading-relaxed text-muted">
+          Capability, timeline and number of sites — that is enough for a first
+          engineering conversation. Copy the summary and send it through your
+          usual channel; nothing is submitted from this page.
+        </p>
+        <ul className="mt-8 border-t border-line">
+          {[
+            ["Base", "Hong Kong — Asia-Pacific delivery"],
+            ["Scope", "ICT EPC, cybersecurity, DAS & telecom, integration, sourcing, support"],
+            ["Next step", "A requirements conversation, then architecture and feasibility"],
+          ].map(([k, v]) => (
+            <li key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-3.5">
+              <span className="font-mono text-[0.68rem] tracking-[0.22em] text-accent">{k.toUpperCase()}</span>
+              <span className="text-soft">{v}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex items-center justify-center border-t border-line bg-[#fafafa] px-6 py-10 lg:border-l lg:border-t-0">
 
       <motion.div
         style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
@@ -213,7 +224,7 @@ export default function GlassPill() {
               <motion.span layout="position" className="text-base">
                 {shaped ? (
                   <>
-                    Start a project <span className="text-faint">·</span>{" "}
+                    Start a project <span className="text-muted">·</span>{" "}
                     <span className="text-muted">{summary}</span>
                     {copyState === "copied" && <span className="text-accent"> · copied</span>}
                   </>
@@ -239,8 +250,8 @@ export default function GlassPill() {
               aria-label="Project enquiry details"
               layoutId="glass-shell"
               transition={morphTransition}
-              style={{ borderRadius: 28 }}
-              className="glass w-[min(26rem,calc(100vw-4rem))] rounded-[1.5rem] p-7 text-ink"
+              style={{ borderRadius: 16 }}
+              className="glass w-[min(30rem,calc(100vw-4rem))] rounded-xl p-7 text-ink"
             >
               <motion.div initial="hidden" animate="show" exit="exit" className="space-y-5">
                 <motion.div custom={0} variants={rowVariants} className="flex items-start justify-between gap-4">
@@ -312,7 +323,7 @@ export default function GlassPill() {
                             <motion.span
                               layoutId="timeline-chip"
                               transition={reduce ? { duration: 0 } : spring.snappy}
-                              className="absolute inset-0 rounded-full bg-teal-400"
+                              className="absolute inset-0 rounded-full bg-accent"
                             />
                           )}
                           <span className="relative">{t}</span>
@@ -392,6 +403,7 @@ export default function GlassPill() {
           )}
         </AnimatePresence>
       </motion.div>
+      </div>
     </div>
   );
 }

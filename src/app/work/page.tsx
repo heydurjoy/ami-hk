@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Delivery() {
   return (
     <>
-      <section className="stage pt-32 sm:pt-36">
+      <section className="stage pt-28 sm:pt-32">
         <div className="shell">
           <p className="eyebrow mb-6">Delivery &amp; markets</p>
           <h1 className="max-w-2xl text-4xl font-extralight leading-tight text-ink sm:text-5xl">
@@ -23,9 +23,8 @@ export default function Delivery() {
           </h1>
           <p className="lede mt-8 max-w-xl">
             Mission-critical infrastructure is only as good as the way it is
-            delivered. Ours runs Design • Source • Integrate • Deliver — gated,
-            tested and supported, for defence, government, transportation,
-            critical infrastructure and enterprise environments.
+            delivered — gated, tested and supported, for defence, government,
+            transportation, critical infrastructure and enterprise environments.
           </p>
         </div>
       </section>

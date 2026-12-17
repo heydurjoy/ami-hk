@@ -25,11 +25,11 @@ const positioning = [
 export default function About() {
   return (
     <>
-      <section className="stage pt-32 sm:pt-36">
+      <section className="stage pt-28 sm:pt-32">
         <div className="shell">
           <p className="eyebrow mb-6">About AMI HK</p>
           <h1 className="max-w-2xl text-4xl font-extralight leading-tight text-ink sm:text-5xl">
-            Engineering the infrastructure behind mission-critical operations.
+            A Hong Kong engineering partner for mission‑critical infrastructure.
           </h1>
           <p className="lede mt-8 max-w-xl">
             AMI HK PTY LTD is a Hong Kong-based ICT EPC and systems integration

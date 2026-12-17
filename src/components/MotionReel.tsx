@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import Sentinel from "./Sentinel";
+import { motion, useMotionValue, useReducedMotion } from "motion/react";
+import HeroPanel from "./HeroPanel";
 
 /**
  * AMI HK PTY LTD hero reel: one template repeated per capability —
@@ -132,10 +132,6 @@ export default function MotionReel() {
   const pointerRef = useRef({ x: 0, y: 0 });
   const mvx = useMotionValue(0);
   const mvy = useMotionValue(0);
-  const px = useSpring(mvx, { stiffness: 55, damping: 16, mass: 0.7 });
-  const py = useSpring(mvy, { stiffness: 55, damping: 16, mass: 0.7 });
-  const orbX = useTransform(px, (v) => v * 10);
-  const orbY = useTransform(py, (v) => v * -8);
 
   const card = CARDS[index];
   const playing =
@@ -209,30 +205,30 @@ export default function MotionReel() {
         if (e.target instanceof HTMLElement && e.target.matches(":focus-visible")) setFocusPaused(true);
       }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusPaused(false); }}
-      className="relative flex min-h-[100svh] w-full select-none flex-col overflow-hidden bg-[#fafafa] pb-6 pt-24 text-ink sm:pt-28"
+      className="relative flex min-h-[100svh] w-full select-none flex-col overflow-hidden bg-[#fafafa] pb-4 pt-20 text-ink"
     >
       <div aria-hidden className="hero-grid absolute inset-0" />
       <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(55% 45% at 82% 30%, rgba(10,77,255,.07), transparent 70%)" }} />
 
       <div className="shell relative z-10 flex flex-1 flex-col">
-        <div className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+        <div className="grid flex-1 items-center gap-8 py-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <motion.div
-            initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 24 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 140, damping: 20 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             <p className="font-mono text-[0.68rem] tracking-[0.3em] text-accent">
               AMI HK PTY LTD — HONG KONG
             </p>
-            <h1 className="mt-5 max-w-[14ch] text-[clamp(2.8rem,6vw,5rem)] font-light leading-[1.02] tracking-[-0.03em]">
-              Engineering the infrastructure behind mission-critical operations.
+            <h1 className="mt-4 max-w-[16ch] text-[clamp(2.35rem,min(4.4vw,7vh),4.1rem)] font-light leading-[1.04] tracking-[-0.03em]">
+              Engineering the infrastructure behind mission‑critical operations.
             </h1>
-            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-muted">
+            <p className="mt-4 max-w-xl text-base font-light leading-relaxed text-muted sm:text-lg">
               ICT EPC and systems integration for defence, government, transport
               and critical infrastructure — cybersecurity, DAS &amp; telecom,
               specialised sourcing and lifecycle support.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.68rem] tracking-[0.24em] text-soft">
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.68rem] tracking-[0.24em] text-soft">
               {["DESIGN", "SOURCE", "INTEGRATE", "DELIVER"].map((w, i) => (
                 <span key={w} className="flex items-center gap-3">
                   {i > 0 && <span aria-hidden className="h-px w-6 bg-line" />}
@@ -240,54 +236,25 @@ export default function MotionReel() {
                 </span>
               ))}
             </div>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#enquiry" className="inline-flex min-h-12 items-center rounded-full bg-ink px-7 text-sm text-white transition-transform hover:scale-[1.03] active:scale-95">
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#enquiry" className="inline-flex min-h-11 items-center rounded-full bg-ink px-6 text-sm text-white transition-transform hover:scale-[1.03] active:scale-95">
                 Start a project
               </a>
-              <a href="#capabilities" className="inline-flex min-h-12 items-center rounded-full border border-ink/20 bg-white px-7 text-sm text-ink transition-colors hover:border-ink/50">
+              <a href="#capabilities" className="inline-flex min-h-11 items-center rounded-full border border-ink/20 bg-white px-6 text-sm text-ink transition-colors hover:border-ink/50">
                 Capabilities
               </a>
             </div>
           </motion.div>
 
-          {/* Sentinel instrument panel */}
+          {/* Florence card + living blueprint, inside the Swiss frame */}
           <motion.figure
-            className="mx-auto w-full max-w-[32rem]"
-            initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 28 }}
+            className="mx-auto w-full max-w-[min(27rem,52svh)] lg:justify-self-end"
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 120, damping: 18, delay: 0.12 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.div className="relative" style={{ x: orbX, y: orbY }}>
-              <div className="orb-frame relative aspect-square w-full overflow-hidden rounded-[1.5rem]">
-                <span aria-hidden className="absolute left-4 top-4 z-20 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
-                  FIG. 01 — SENTINEL
-                </span>
-                <span aria-hidden className="absolute right-4 top-4 z-20 flex items-center gap-2 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  LIVE
-                </span>
-                <div className="absolute inset-[5%] z-10">
-                  <Sentinel
-                    title={card.title}
-                    mode={card.sentinel.mode}
-                    statuses={card.sentinel.statuses}
-                    color={[0.04, 0.3, 1]}
-                    hot={[0.04, 0.05, 0.12]}
-                    light
-                    reduce={reduce}
-                    active={visible}
-                    pointerRef={pointerRef}
-                  />
-                </div>
-                <span aria-hidden className="absolute bottom-4 left-4 z-20 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
-                  TAP TO SCAN
-                </span>
-                <span aria-hidden className="absolute bottom-4 right-4 z-20 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
-                  HK → APAC
-                </span>
-              </div>
-            </motion.div>
-            <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-sm text-muted">
+            <HeroPanel index={index} title={card.title} sub={card.sub} pointerRef={pointerRef} />
+            <figcaption className="mt-2 flex items-baseline justify-between gap-4 text-[0.82rem] leading-snug text-muted">
               <span>{card.title} — {card.sub}</span>
               <span className="shrink-0 font-mono text-xs tabular-nums" aria-hidden>
                 {String(index + 1).padStart(2, "0")} / {String(CARDS.length).padStart(2, "0")}
@@ -307,7 +274,7 @@ export default function MotionReel() {
                   aria-label={`Go to ${c.title}`}
                   aria-current={i === index || undefined}
                   onClick={() => goTo(i, true)}
-                  className={`flex min-h-16 w-full cursor-pointer flex-col justify-center gap-1 px-4 py-3 text-left transition-colors hover:bg-white ${i === index ? "bg-white" : ""}`}
+                  className={`flex min-h-14 w-full cursor-pointer flex-col justify-center gap-0.5 px-4 py-2 text-left transition-colors hover:bg-white ${i === index ? "bg-white" : ""}`}
                 >
                   <span className={`font-mono text-[0.62rem] tracking-[0.22em] ${i === index ? "text-accent" : "text-faint"}`}>
                     {String(i + 1).padStart(2, "0")}
@@ -319,7 +286,7 @@ export default function MotionReel() {
               </li>
             ))}
           </ol>
-          <div className="flex items-center justify-between border-t border-line py-2">
+          <div className="flex items-center justify-between border-t border-line py-1.5">
             <p className="font-mono text-[0.62rem] tracking-[0.24em] text-faint">
               {card.kicker}
             </p>

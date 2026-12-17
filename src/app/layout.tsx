@@ -36,22 +36,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        {/* Liquid-glass refraction filter (Chromium backdrop-filter);
-            other browsers keep the plain blur material. */}
-        <svg aria-hidden width="0" height="0" style={{ position: "absolute" }}>
-          <defs>
-            <filter id="liquid-refraction" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
-              <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
-              <feDisplacementMap in="SourceGraphic" in2="soft" scale="26" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </defs>
-        </svg>
         <Providers>
           <Nav />
           <main>{children}</main>
           <footer className="relative overflow-clip border-t border-line bg-white py-12 text-sm text-muted"><div className="shell">
-            <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-8">
+            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
               <div>
                 <p className="text-base font-semibold tracking-[0.18em] text-ink">
                   AMI HK{" "}
@@ -65,7 +54,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 </p>
                 <p className="mt-3">Hong Kong • Asia-Pacific • International</p>
               </div>
+              <div>
+                <p className="mb-3 font-mono text-[0.68rem] tracking-[0.24em] text-accent">CAPABILITIES</p>
+                <ul className="space-y-2 text-soft">
+                  <li>ICT EPC</li><li>Cybersecurity — SOC / SIEM / SOR</li>
+                  <li>DAS &amp; telecommunications</li><li>Systems integration</li>
+                  <li>Specialised sourcing</li><li>Lifecycle support</li>
+                </ul>
+              </div>
               <nav aria-label="Footer" className="flex flex-col gap-2">
+                <p className="mb-1 font-mono text-[0.68rem] tracking-[0.24em] text-accent">COMPANY</p>
                 {footerLinks.map((l) => (
                   <a
                     key={l.href}
@@ -76,8 +74,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </a>
                 ))}
               </nav>
+              <div>
+                <p className="mb-3 font-mono text-[0.68rem] tracking-[0.24em] text-accent">POSITIONING</p>
+                <p className="leading-relaxed text-soft">
+                  Hong Kong base, Asia-Pacific reach, international support —
+                  for defence, government, transport, critical infrastructure
+                  and enterprise environments.
+                </p>
+                <a href="/#enquiry" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm text-white transition-transform hover:scale-[1.03] active:scale-95">
+                  Start a project →
+                </a>
+              </div>
             </div>
-            <p className="mt-10">© 2026 AMI HK PTY LTD</p>
+            <div className="mt-10 flex flex-wrap justify-between gap-4 border-t border-line pt-5">
+              <p>© 2026 AMI HK PTY LTD</p>
+              <p className="font-mono text-xs tracking-[0.2em] text-muted">HONG KONG · ASIA-PACIFIC · INTERNATIONAL</p>
+            </div>
             </div>
           </footer>
         </Providers>

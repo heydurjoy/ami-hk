@@ -87,6 +87,7 @@ const capabilities = [
     detail:
       "From feasibility and architecture through installation, commissioning and support — one accountable delivery chain for the infrastructure behind mission-critical operations.",
     tags: ["Feasibility", "Architecture", "Installation", "Commissioning", "Support"],
+    deliverables: ["Feasibility & architecture","Procurement & installation","Commissioning & handover"],
   },
   {
     name: "Cybersecurity",
@@ -94,6 +95,7 @@ const capabilities = [
     detail:
       "Centralised monitoring, correlation and alerting, and structured investigation and response — security operations designed into the infrastructure, not bolted on.",
     tags: ["SOC", "SIEM", "SOR", "Monitoring", "Response"],
+    deliverables: ["SOC monitoring","SIEM correlation & alerting","SOR investigation & response"],
   },
   {
     name: "DAS & Telecommunications",
@@ -101,6 +103,7 @@ const capabilities = [
     detail:
       "Distributed antenna systems, RF, fibre, wireless and radio — the communications layer that keeps mission-critical operations connected.",
     tags: ["DAS", "RF", "Fibre", "Wireless", "Radio"],
+    deliverables: ["DAS design & deployment","RF / fibre / wireless / radio","Coverage verification"],
   },
   {
     name: "Systems Integration",
@@ -108,6 +111,7 @@ const capabilities = [
     detail:
       "Networks, security, telecommunications and enterprise systems integrated to work as a single, coherent system — interoperable by design.",
     tags: ["Networks", "Security", "Telecoms", "Enterprise"],
+    deliverables: ["Network & security integration","Telecoms & enterprise systems","Interoperability by design"],
   },
   {
     name: "Specialised Sourcing",
@@ -115,6 +119,7 @@ const capabilities = [
     detail:
       "Mission-critical, defence and project-specific ICT equipment, including legacy and end-of-life items that standard channels no longer carry.",
     tags: ["Mission-critical", "Defence", "Project-specific", "Legacy / EOL"],
+    deliverables: ["Mission-critical & defence ICT","Project-specific equipment","Legacy / end-of-life items"],
   },
   {
     name: "Lifecycle Support",
@@ -122,6 +127,7 @@ const capabilities = [
     detail:
       "Documentation, training, operational support and continuity — so systems keep performing long after handover.",
     tags: ["Documentation", "Training", "Operational support", "Continuity"],
+    deliverables: ["As-built & O&M documentation","Training","Operational support & continuity"],
   },
 ] as const;
 
@@ -165,23 +171,24 @@ export function CapabilitiesSection() {
                         className="absolute left-0 top-1/2 h-8 w-[3px] -translate-y-1/2 rounded-full bg-accent"
                       />
                     ) : null}
-                    <span className={`text-sm ${selected ? "text-accent" : "text-faint"}`}>
+                    <span className={`font-mono text-sm ${selected ? "text-accent" : "text-muted"}`}>
                       0{i + 1}
                     </span>
                     <span
-                      className={`text-xl font-extralight transition-colors duration-200 ${
-                        selected ? "text-ink" : "text-muted"
+                      className={`flex-1 text-xl font-light transition-colors duration-200 ${
+                        selected ? "text-ink" : "text-soft"
                       }`}
                     >
                       {item.name}
                     </span>
+                    <span aria-hidden className={`text-sm transition-colors ${selected ? "text-accent" : "text-faint"}`}>→</span>
                   </button>
                 </motion.li>
               );
             })}
           </motion.ul>
 
-          <div className="glass-card relative min-h-64 rounded-card p-7 sm:p-9" aria-live="polite">
+          <div className="glass-card relative rounded-card p-7 sm:p-9" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={capability.name}
@@ -194,12 +201,17 @@ export function CapabilitiesSection() {
                   {capability.line}
                 </p>
                 <p className="lede mt-4">{capability.detail}</p>
-                <ul className="mt-8 flex flex-wrap gap-2">
+                <p className="eyebrow mt-8 mb-3">Deliverables</p>
+                <ul className="border-t border-line">
+                  {capability.deliverables.map((d) => (
+                    <li key={d} className="flex items-baseline gap-3 border-b border-line py-2.5 text-soft">
+                      <span aria-hidden className="text-accent">—</span>{d}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-6 flex flex-wrap gap-2">
                   {capability.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="rounded-full glass-card px-3.5 py-1.5 text-sm text-soft"
-                    >
+                    <li key={tag} className="rounded-md border border-line bg-[#fafafa] px-3 py-1.5 text-sm text-soft">
                       {tag}
                     </li>
                   ))}
@@ -219,11 +231,11 @@ export function CapabilitiesSection() {
 /* ------------------------------------------------------------------ */
 
 const stackLayers = [
-  { name: "Operations", line: "Monitoring, control and day-to-day operation" },
-  { name: "Communications", line: "Secure voice, data and radio communications" },
-  { name: "Network", line: "Mission-critical networks, redundancy and high availability" },
-  { name: "Security", line: "Cybersecurity monitoring, detection and response" },
-  { name: "Facility", line: "Data centres and the physical infrastructure beneath it all" },
+  { name: "Operations", line: "Monitoring, control and day-to-day operation" , spec: "MONITOR · CONTROL · RESPOND" },
+  { name: "Communications", line: "Secure voice, data and radio communications" , spec: "SECURE VOICE · DATA · RADIO" },
+  { name: "Network", line: "Mission-critical networks, redundancy and high availability" , spec: "REDUNDANCY · HIGH AVAILABILITY" },
+  { name: "Security", line: "Cybersecurity monitoring, detection and response" , spec: "DETECT · ALERT · RESPOND" },
+  { name: "Facility", line: "Data centres and the physical infrastructure beneath it all" , spec: "DATA CENTRES · PHYSICAL LAYER" },
 ] as const;
 
 const stackPriorities = [
@@ -258,10 +270,10 @@ export function StackSection() {
         tl.fromTo(
           ".stack-layer",
           {
-            x: (i: number) => (i % 2 === 0 ? -56 : 56),
+            y: 28,
             opacity: 0.2,
           },
-          { x: 0, opacity: 1, stagger: 0.15, duration: 1 },
+          { y: 0, opacity: 1, stagger: 0.15, duration: 1 },
         ).fromTo(
           ".stack-priority",
           { opacity: 0, y: 16 },
@@ -298,12 +310,14 @@ export function StackSection() {
           {stackLayers.map((layer, i) => (
             <li
               key={layer.name}
-              className="stack-layer grid items-baseline gap-x-8 gap-y-1 rounded-card glass-card px-6 py-5 sm:grid-cols-[16rem_1fr]"
+              className="stack-layer grid items-baseline gap-x-8 gap-y-1 rounded-card glass-card px-6 py-5 sm:grid-cols-[3rem_14rem_1fr_auto]"
             >
-              <span className="text-xl font-extralight text-ink">
+              <span className="font-mono text-sm text-accent">0{5 - i}</span>
+              <span className="text-xl font-light text-ink">
                 {layer.name}
               </span>
               <span className="text-soft">{layer.line}</span>
+              <span className="hidden font-mono text-[0.65rem] tracking-[0.18em] text-muted lg:block">{layer.spec}</span>
             </li>
           ))}
         </ol>
@@ -436,95 +450,67 @@ const responseVerbs = ["Investigate", "Contain", "Remediate", "Learn", "Improve"
 
 function CyberLoopVisual() {
   const reduce = useReducedMotion() ?? false;
-  const centre = 170;
-  const radius = 118;
-
+  const centre = 210;
+  const radius = 148;
+  const pos = loopNodes.map((_, i) => {
+    const a = ((i * 60 - 90) * Math.PI) / 180;
+    return [centre + radius * Math.cos(a), centre + radius * Math.sin(a)] as const;
+  });
+  const arc = (i: number) => {
+    const [x1, y1] = pos[i];
+    const [x2, y2] = pos[(i + 1) % pos.length];
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
   return (
-    <svg
-      viewBox="0 0 340 340"
-      aria-hidden
-      className="mx-auto w-full max-w-sm text-ink"
-      role="presentation"
-    >
-      {/* Slowly turning dashed ring: the loop never stops. */}
-      <motion.g
-        style={{ transformOrigin: `${centre}px ${centre}px` }}
-        animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ duration: 60, ease: "linear", repeat: Infinity }}
-      >
-        <circle
-          cx={centre}
-          cy={centre}
-          r={radius}
-          fill="none"
-          stroke="var(--color-line)"
-          strokeWidth="1.5"
-          strokeDasharray="3 7"
-        />
-      </motion.g>
-
-      {/* A signal travelling the loop. */}
+    <svg viewBox="0 0 420 420" aria-hidden className="mx-auto w-full max-w-md text-ink" role="presentation">
+      <defs>
+        <marker id="soc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent)" />
+        </marker>
+      </defs>
+      <circle cx={centre} cy={centre} r={radius} fill="none" stroke="#d7dde8" strokeWidth="1.5" />
+      <circle cx={centre} cy={centre} r={radius - 52} fill="none" stroke="var(--color-line)" strokeDasharray="2 6" />
+      {loopNodes.map((node, i) => (
+        <path key={`arc-${node}`} d={arc(i)} fill="none" stroke="var(--color-accent)" strokeWidth="2"
+          strokeDasharray="4 10" className={reduce ? undefined : "soc-flow"} markerMid="url(#soc-arrow)" opacity="0.85" />
+      ))}
       {!reduce ? (
-        <circle r="4" fill="var(--color-accent)">
-          <animateMotion
-            dur="14s"
-            repeatCount="indefinite"
-            path={`M ${centre} ${centre - radius} a ${radius} ${radius} 0 1 1 -0.1 0`}
-          />
+        <circle r="5" fill="var(--color-accent)">
+          <animateMotion dur="12s" repeatCount="indefinite"
+            path={`M ${centre} ${centre - radius} a ${radius} ${radius} 0 1 1 -0.1 0`} />
         </circle>
       ) : null}
-
       {loopNodes.map((node, i) => {
-        const angle = ((i * 60 - 90) * Math.PI) / 180;
-        const x = centre + radius * Math.cos(angle);
-        const y = centre + radius * Math.sin(angle);
+        const [x, y] = pos[i];
+        const hot = node === "SOC" || node === "SIEM" || node === "SOR";
         const words = node.split(" ");
         return (
           <g key={node}>
-            <circle
-              cx={x}
-              cy={y}
-              r="31"
-              fill="#ffffff"
-              stroke="#d7dde8"
-              strokeWidth="1"
-            />
-            <text
-              x={x}
-              y={y}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize="11"
-              fontWeight="300"
-              fill="currentColor"
-            >
+            <circle cx={x} cy={y} r="40" fill={hot ? "#0a0a0b" : "#ffffff"}
+              stroke={hot ? "#0a0a0b" : "#c9d2e0"} strokeWidth="1.5" />
+            <text x={x} y={y - 14} textAnchor="middle" fontSize="10" letterSpacing="2"
+              fill={hot ? "#7aa2ff" : "var(--color-accent)"} fontFamily="ui-monospace, monospace">
+              0{i + 1}
+            </text>
+            <text x={x} y={y + 8} textAnchor="middle" fontSize={hot ? 15 : 12.5} fontWeight="500"
+              fill={hot ? "#ffffff" : "var(--color-ink)"}>
               {words.length > 1 ? (
                 <>
-                  <tspan x={x} dy="-0.55em">
-                    {words[0]}
-                  </tspan>
-                  <tspan x={x} dy="1.15em">
-                    {words.slice(1).join(" ")}
-                  </tspan>
+                  <tspan x={x} dy="-0.5em">{words[0]}</tspan>
+                  <tspan x={x} dy="1.2em">{words.slice(1).join(" ")}</tspan>
                 </>
-              ) : (
-                node
-              )}
+              ) : node}
             </text>
           </g>
         );
       })}
-
-      <text
-        x={centre}
-        y={centre}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="11"
-        letterSpacing="3"
-        fill="var(--color-accent)"
-      >
-        CLOSED LOOP
+      <text x={centre} y={centre - 22} textAnchor="middle" fontSize="13" letterSpacing="3"
+        fill="var(--color-accent)" fontFamily="ui-monospace, monospace">CLOSED LOOP</text>
+      <text x={centre} y={centre + 6} textAnchor="middle" fontSize="19" fontWeight="300" fill="var(--color-ink)">
+        SOC · SIEM · SOR
+      </text>
+      <text x={centre} y={centre + 30} textAnchor="middle" fontSize="12" fill="var(--color-muted)">
+        Monitor — Triage — Respond
       </text>
     </svg>
   );
@@ -573,7 +559,7 @@ export function CyberLoopSection() {
                 </motion.div>
               ))}
             </dl>
-            <motion.p variants={fadeUp} className="mt-8 text-sm tracking-wide text-faint">
+            <motion.p variants={fadeUp} className="mt-8 font-mono text-[0.72rem] tracking-[0.18em] text-muted">
               {responseVerbs.join("  →  ")}
             </motion.p>
           </motion.div>
@@ -591,22 +577,27 @@ const markets = [
   {
     name: "Defence & National Security",
     line: "Secure ICT, mission-critical networks, C2/C3, data centres and secure communications — with the redundancy, high availability and monitoring defence operations demand.",
+    tags: ["Secure ICT","C2 / C3","Data centres","Secure communications"],
   },
   {
     name: "Government",
     line: "Secure, resilient ICT and communications infrastructure for public institutions, delivered and supported end to end.",
+    tags: ["Secure ICT","Communications","End-to-end delivery"],
   },
   {
     name: "Transportation",
     line: "Communications, networks and monitoring for transport operations that must stay available, around the clock.",
+    tags: ["Communications","Networks","Monitoring"],
   },
   {
     name: "Critical Infrastructure",
     line: "Resilient networks, security monitoring and continuity for the essential services everything else depends on.",
+    tags: ["Resilient networks","Security monitoring","Continuity"],
   },
   {
     name: "Enterprise & Industrial",
     line: "Integrated networks, security and telecommunications for complex enterprise and industrial environments.",
+    tags: ["Networks","Security","Telecommunications"],
   },
 ] as const;
 
@@ -643,18 +634,19 @@ export function MarketsSection() {
                   onClick={() => setActive(i)}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
-                  className="flex w-full items-baseline justify-between gap-6 py-6 text-left"
+                  className="flex w-full items-baseline gap-5 py-5 text-left"
                 >
+                  <span className={`font-mono text-sm ${selected ? "text-accent" : "text-muted"}`}>
+                    0{i + 1}
+                  </span>
                   <span
-                    className={`text-2xl font-extralight transition-colors duration-200 sm:text-3xl ${
-                      selected ? "text-ink" : "text-muted"
+                    className={`flex-1 text-2xl font-light transition-colors duration-200 sm:text-3xl ${
+                      selected ? "text-ink" : "text-soft"
                     }`}
                   >
                     {market.name}
                   </span>
-                  <span className={`text-sm ${selected ? "text-accent" : "text-faint"}`}>
-                    0{i + 1}
-                  </span>
+                  <span aria-hidden className={`flex h-9 w-9 shrink-0 translate-y-1 items-center justify-center rounded-full border text-lg leading-none transition-all duration-300 ${selected ? "rotate-45 border-accent text-accent" : "border-line text-muted"}`}>+</span>
                 </button>
                 <AnimatePresence initial={false}>
                   {selected ? (
@@ -664,9 +656,14 @@ export function MarketsSection() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: duration.standard, ease: easeOut }}
-                      className="max-w-3xl pb-7 leading-relaxed text-muted"
+                      className="grid gap-4 pb-7 pl-10 pr-2 sm:pl-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16"
                     >
-                      {market.line}
+                      <span className="leading-relaxed text-muted">{market.line}</span>
+                      <span className="flex flex-wrap content-start gap-2">
+                        {market.tags.map((t) => (
+                          <span key={t} className="rounded-md border border-line bg-white px-3 py-1.5 text-sm text-soft">{t}</span>
+                        ))}
+                      </span>
                     </motion.p>
                   ) : null}
                 </AnimatePresence>
@@ -724,12 +721,13 @@ export function WhySection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mt-10 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-8 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-12"
         >
-          {whyPoints.map((point) => (
-            <motion.li key={point.title} variants={fadeUp} className="border-t border-line py-6">
-              <h3 className="text-xl font-extralight text-ink">{point.title}</h3>
-              <p className="mt-2 leading-relaxed text-muted">{point.line}</p>
+          {whyPoints.map((point, i) => (
+            <motion.li key={point.title} variants={fadeUp}
+              className={`border-t border-line py-5 lg:col-span-4 ${i === whyPoints.length - 1 ? "sm:col-span-2 lg:col-span-12 lg:flex lg:items-baseline lg:gap-16" : ""}`}>
+              <h3 className="shrink-0 text-xl font-light text-ink">{point.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted lg:mt-0">{point.line}</p>
             </motion.li>
           ))}
         </motion.ul>
@@ -746,33 +744,24 @@ export function VisionSection() {
   return (
     <section className="stage">
       <div className="shell">
-        <motion.div
-          variants={staggerParent}
-          initial="hidden"
-          whileInView="show"
-          viewport={viewport}
-          className="mx-auto max-w-4xl text-center"
-        >
-          <motion.p variants={fadeUp} className="eyebrow mb-8">
-            Vision &amp; mission
-          </motion.p>
-          <motion.h2
-            variants={fadeUp}
-            className="text-3xl font-extralight leading-snug text-ink sm:text-4xl"
-          >
-            A trusted regional partner for mission-critical ICT, cybersecurity and
-            telecommunications.
-          </motion.h2>
-          <motion.p variants={fadeUp} className="lede mt-8">
-            Our mission: secure, resilient and intelligently integrated infrastructure —
-            delivered with confidence, continuity and control.
-          </motion.p>
-          <motion.p
-            variants={fadeUp}
-            className="mt-12 text-sm uppercase tracking-[0.3em] text-accent"
-          >
-            Design • Source • Integrate • Deliver
-          </motion.p>
+        <motion.div variants={staggerParent} initial="hidden" whileInView="show" viewport={viewport}>
+          <motion.p variants={fadeUp} className="eyebrow mb-6">Vision &amp; mission</motion.p>
+          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-2">
+            <motion.div variants={fadeUp} className="bg-white p-7 sm:p-9">
+              <p className="font-mono text-[0.68rem] tracking-[0.26em] text-accent">VISION</p>
+              <h2 className="mt-4 text-2xl font-light leading-snug text-ink sm:text-3xl">
+                A trusted regional partner for mission-critical ICT, cybersecurity
+                and telecommunications.
+              </h2>
+            </motion.div>
+            <motion.div variants={fadeUp} className="bg-white p-7 sm:p-9">
+              <p className="font-mono text-[0.68rem] tracking-[0.26em] text-accent">MISSION</p>
+              <p className="mt-4 text-2xl font-light leading-snug text-ink sm:text-3xl">
+                Secure, resilient and intelligently integrated infrastructure —
+                delivered with confidence, continuity and control.
+              </p>
+            </motion.div>
+          </div>
         </motion.div>
       </div>
     </section>

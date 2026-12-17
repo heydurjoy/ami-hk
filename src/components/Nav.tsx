@@ -27,9 +27,9 @@ export default function Nav() {
         className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-accent-bright"
         style={{ scaleX }}
       />
-      <header className="fixed inset-x-0 top-3 z-50 sm:top-4">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-white/[0.97] backdrop-blur-xl">
         <div className="shell">
-          <div className="flex items-center justify-between gap-4 rounded-full border border-line bg-white/85 py-1.5 pl-5 pr-1.5 text-ink shadow-[0_1px_2px_rgba(10,10,11,.05)] backdrop-blur-xl">
+          <div className="flex h-16 items-center justify-between gap-4 text-ink">
             <a
               href="/"
               aria-label="AMI HK PTY LTD — home"
