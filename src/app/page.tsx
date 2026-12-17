@@ -1,88 +1,84 @@
-import { DragDemo, LayoutDemo, MagneticButton, RevealLines } from "@/components/MotionDemos";
-import { PinnedScrub, SplitReveal } from "@/components/GsapDemos";
+import type { Metadata } from "next";
 import GlassPill from "@/components/GlassPill";
 import MotionReel from "@/components/MotionReel";
+import {
+  CapabilitiesSection,
+  CyberLoopSection,
+  DeliverySection,
+  MarketsSection,
+  StackSection,
+  VisionSection,
+  WhySection,
+} from "@/components/Sections";
 
-/**
- * Page rhythm: the motion reel IS the hero (very, very motion — a taste
- * of what is being built), glass-pill morph second, then quieter demos
- * and the pinned GSAP scrub. One section per screen below the reel.
- */
-function Section({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
-  return (
-    <section className="stage">
-      <div className="shell">
-        <p className="eyebrow mb-3">{label}</p>
-        <h2 className="title mb-10">{title}</h2>
-        {children}
-      </div>
-    </section>
-  );
-}
+export const metadata: Metadata = {
+  title: "AMI HK PTY LTD — Engineering the Infrastructure Behind Mission-Critical Operations",
+  description:
+    "Hong Kong-based ICT EPC and systems integration for mission-critical environments: cybersecurity SOC/SIEM/SOR, DAS and telecommunications, specialised ICT sourcing and lifecycle support across Asia-Pacific.",
+  openGraph: {
+    title: "AMI HK PTY LTD — Mission-Critical ICT Infrastructure",
+    description:
+      "Design. Source. Integrate. Deliver. ICT EPC, cybersecurity, DAS & telecommunications and systems integration from Hong Kong to Asia-Pacific.",
+    type: "website",
+    url: "https://ami-hk.vercel.app/",
+  },
+};
 
 export default function Home() {
   return (
     <>
+      <h1 className="sr-only">
+        AMI HK PTY LTD — Engineering the Infrastructure Behind Mission-Critical Operations
+      </h1>
+
+      {/* Hero: WebGL shader field + capability reel */}
       <MotionReel />
 
-      <Section label="Motion · shared-element layout (layoutId)" title="One object, two shapes">
-        <GlassPill />
-        <p className="mt-6 max-w-md leading-relaxed text-muted">
-          Tap the pill. The same glass shell morphs into the panel — then
-          change guests and time: pill, summary and button update in sync,
-          and it collapses back showing your choices. Esc closes it.
-        </p>
-      </Section>
-
-      <Section label="Lenis · inertial smooth scroll" title="Scrolling with momentum">
-        <p className="lede max-w-md">
-          You&rsquo;re already feeling it. Lenis eases every wheel and trackpad
-          gesture, driven from GSAP&rsquo;s ticker so scrolling and animation
-          share one frame loop. Nothing fights, nothing jitters.
-        </p>
-        <div className="mt-8">
-          <MagneticButton href="/work/">Magnetic button → see Work</MagneticButton>
+      {/* Positioning */}
+      <section className="stage" aria-label="About AMI HK">
+        <div className="shell">
+          <p className="eyebrow mb-3">AMI HK PTY LTD · Hong Kong — Asia-Pacific</p>
+          <h2 className="title mb-6">
+            Engineering the infrastructure behind mission-critical operations.
+          </h2>
+          <p className="lede max-w-xl">
+            A Hong Kong-based ICT EPC and systems integration company, built for
+            complex technology environments — the design, sourcing,
+            implementation, integration and support of secure infrastructure
+            where availability, resilience and interoperability matter.
+          </p>
+          <p className="mt-8 text-sm tracking-[0.25em] text-accent uppercase">
+            Design · Source · Integrate · Deliver
+          </p>
+          <p className="mt-6 max-w-xl leading-relaxed text-muted">
+            Engineering-led. Vendor-neutral. Security-by-design. One accountable
+            delivery chain, from the first requirements conversation to
+            long-term operational support.
+          </p>
         </div>
-      </Section>
+      </section>
 
-      <Section label="Motion · layout + AnimatePresence" title="Interfaces that rearrange themselves">
-        <LayoutDemo />
-      </Section>
+      <CapabilitiesSection />
+      <StackSection />
+      <DeliverySection />
+      <CyberLoopSection />
+      <MarketsSection />
+      <WhySection />
+      <VisionSection />
 
-      <Section label="Motion · drag + gestures" title="Grab it, throw it">
-        <DragDemo />
-      </Section>
-
-      <Section label="Motion · whileInView" title="Quiet entrances">
-        <RevealLines />
-      </Section>
-
-      <Section label="GSAP · SplitText + ScrollTrigger" title="Type in motion">
-        <SplitReveal />
-      </Section>
-
-      <PinnedScrub />
-
-      {/* Native CSS scroll-driven animations: no JavaScript at all in this section. */}
-      <Section label="Native CSS · animation-timeline: view() / scroll()" title="Zero-JavaScript motion">
-        <div className="css-progress mb-10 h-[3px] w-full rounded bg-accent-bright" aria-hidden />
-        <div className="lede space-y-6">
-          <p className="css-reveal">This paragraph rises on a CSS view timeline — the browser compositor does the work, no JS runs.</p>
-          <p className="css-reveal">The bar above fills on a scroll timeline. Where unsupported, everything simply shows, fully visible.</p>
-          <p className="css-reveal">That&rsquo;s the cheapest smoothness there is: free, off the main thread.</p>
+      {/* Enquiry: glass-pill morph */}
+      <section className="stage" id="enquiry" aria-label="Start a project">
+        <div className="shell">
+          <p className="eyebrow mb-3">Start with the requirement</p>
+          <h2 className="title mb-6">Tell us what must not fail.</h2>
+          <p className="lede mb-10 max-w-xl">
+            Choose the capability and timeframe that fit your programme. The
+            summary builds as you go — copy it and send it through your usual
+            channel to our Hong Kong base.
+          </p>
+          <GlassPill />
         </div>
-      </Section>
-
-      <Section label="View Transitions · page changes" title="Pages that melt into each other">
-        <p className="lede mb-8 max-w-md">
-          Try it — navigation cross-fades instead of cutting (Chromium; other
-          browsers just navigate).
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <MagneticButton href="/about/">Go to About →</MagneticButton>
-          <MagneticButton href="/work/">Go to Work →</MagneticButton>
-        </div>
-      </Section>
+      </section>
     </>
   );
 }

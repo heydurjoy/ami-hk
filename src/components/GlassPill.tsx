@@ -12,15 +12,29 @@ import {
 import { duration, spring, stagger } from "@/lib/motion";
 
 /**
- * The dealt moment: a frosted-glass pill morphs open into a glass panel.
- * One object, two shapes — Motion shared-element layout (layoutId) carries
- * the shell; inner controls stagger in after it lands (staging). Fully
- * interactive: guest stepper + time chips + CTA stay in sync, and the
- * pill collapses back showing the chosen values. Inspired by the
- * Sean Galt reservation-pill concept shared by @guanmo_ai.
+ * AMI HK enquiry morph: a frosted-glass "Start a project" pill expands
+ * into a glass panel where a visitor shapes an enquiry — project type,
+ * timeline, number of sites — with the summary kept in sync throughout.
+ * There is no fake submission and no contact detail is shown: the one
+ * action copies the enquiry summary to the clipboard so it can be sent
+ * through the visitor's usual channel. Motion shared-element layout
+ * (layoutId) carries the shell; inner controls stagger in after it
+ * lands. Collapsing returns to the pill showing the chosen summary.
  */
 
-const TIMES = ["19:00", "19:30", "20:00", "20:30", "21:00"] as const;
+const PROJECT_TYPES = [
+  "ICT EPC",
+  "Cybersecurity",
+  "DAS & Telecom",
+  "Integration",
+  "Sourcing",
+  "Support",
+] as const;
+
+const TIMELINES = ["Exploring", "This quarter", "Urgent requirement"] as const;
+
+const MIN_SITES = 1;
+const MAX_SITES = 20;
 
 /** Animated value: springs to each new value, instant if reduced motion. */
 function AnimatedNumber({ to }: { to: number }) {
@@ -51,11 +65,15 @@ const rowVariants = {
   exit: { opacity: 0, transition: { duration: duration.micro } },
 };
 
+type CopyState = "idle" | "copied" | "failed";
+
 export default function GlassPill() {
   const [open, setOpen] = useState(false);
-  const [guests, setGuests] = useState(2);
-  const [time, setTime] = useState<(typeof TIMES)[number]>("20:30");
-  const [confirmed, setConfirmed] = useState(false);
+  const [projectType, setProjectType] = useState<(typeof PROJECT_TYPES)[number]>("ICT EPC");
+  const [timeline, setTimeline] = useState<(typeof TIMELINES)[number]>("Exploring");
+  const [sites, setSites] = useState(1);
+  const [shaped, setShaped] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>("idle");
   const reduce = useReducedMotion();
   const pillRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -63,6 +81,16 @@ export default function GlassPill() {
   // Subtle 3D tilt: pointer-fine devices only, transform-only, springed.
   const rx = useSpring(useMotionValue(0), spring.follow);
   const ry = useSpring(useMotionValue(0), spring.follow);
+
+  const siteWord = sites === 1 ? "site" : "sites";
+  const summary = `${projectType} · ${timeline} · ${sites} ${siteWord}`;
+  const enquiryText = [
+    "AMI HK PTY LTD — project enquiry",
+    `Project type: ${projectType}`,
+    `Timeline: ${timeline}`,
+    `Sites: ${sites}`,
+    "Design • Source • Integrate • Deliver",
+  ].join("\n");
 
   const close = () => {
     setOpen(false);
@@ -81,17 +109,55 @@ export default function GlassPill() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const changeGuests = (delta: number) => {
-    setGuests((g) => Math.min(8, Math.max(1, g + delta)));
-    setConfirmed(false);
+  const markShaped = () => {
+    setShaped(true);
+    setCopyState("idle");
   };
-  const changeTime = (t: (typeof TIMES)[number]) => {
-    setTime(t);
-    setConfirmed(false);
+  const changeType = (t: (typeof PROJECT_TYPES)[number]) => {
+    setProjectType(t);
+    markShaped();
+  };
+  const changeTimeline = (t: (typeof TIMELINES)[number]) => {
+    setTimeline(t);
+    markShaped();
+  };
+  const changeSites = (delta: number) => {
+    setSites((n) => Math.min(MAX_SITES, Math.max(MIN_SITES, n + delta)));
+    markShaped();
+  };
+
+  const copySummary = async () => {
+    setShaped(true);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(enquiryText);
+      } else {
+        // Fallback for browsers / contexts without the async clipboard API.
+        const ta = document.createElement("textarea");
+        ta.value = enquiryText;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (!ok) throw new Error("copy command failed");
+      }
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
   };
 
   const morphTransition = reduce ? { duration: 0 } : spring.morph;
-  const guestWord = guests === 1 ? "guest" : "guests";
+
+  const chip = (active: boolean) =>
+    `relative min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm transition-colors duration-[var(--duration-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+      active
+        ? "text-white"
+        : "border border-white/70 bg-white/45 text-slate-700 hover:bg-white/70"
+    }`;
 
   return (
     <div
@@ -108,13 +174,13 @@ export default function GlassPill() {
         ry.set(0);
       }}
     >
-      {/* Warm blurred backdrop so the glass has something to refract. */}
-      <div aria-hidden className="absolute inset-0 bg-[#f3ede4]" />
-      <div aria-hidden className="absolute -left-16 top-6 h-56 w-56 rounded-full bg-teal-200/60 blur-3xl" />
-      <div aria-hidden className="absolute -right-10 bottom-0 h-64 w-64 rounded-full bg-amber-200/70 blur-3xl" />
+      {/* Cool blurred backdrop so the glass has something to refract. */}
+      <div aria-hidden className="absolute inset-0 bg-[#eef2f5]" />
+      <div aria-hidden className="absolute -left-16 top-6 h-56 w-56 rounded-full bg-sky-200/60 blur-3xl" />
+      <div aria-hidden className="absolute -right-10 bottom-0 h-64 w-64 rounded-full bg-teal-200/60 blur-3xl" />
       <motion.div
         aria-hidden
-        className="absolute left-1/3 top-10 h-32 w-32 rounded-full bg-rose-200/50 blur-3xl"
+        className="absolute left-1/3 top-10 h-32 w-32 rounded-full bg-indigo-200/50 blur-3xl"
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, 24, 0] }}
         transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -131,23 +197,34 @@ export default function GlassPill() {
               type="button"
               layoutId="glass-shell"
               aria-expanded={false}
-              aria-controls="glass-panel"
-              aria-label={`Table for ${guests} at ${time}. Open reservation details`}
+              aria-controls="enquiry-panel"
+              aria-label={
+                shaped
+                  ? `Start a project — ${summary}. Open enquiry details`
+                  : "Start a project. Open enquiry details"
+              }
               onClick={() => setOpen(true)}
               transition={morphTransition}
               style={{ borderRadius: 999 }}
               whileHover={reduce ? undefined : { scale: 1.04 }}
               whileTap={{ scale: 0.95 }}
-              className="glass flex min-h-12 cursor-pointer items-center gap-3 px-6 py-3 text-left text-stone-800"
+              className="glass flex min-h-12 max-w-[calc(100vw-4rem)] cursor-pointer items-center gap-3 px-6 py-3 text-left text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
             >
               <motion.span layout="position" className="text-base">
-                Table for {guests} <span className="text-stone-400">·</span> {time}
-                {confirmed && <span className="text-teal-700"> · reserved</span>}
+                {shaped ? (
+                  <>
+                    Start a project <span className="text-slate-400">·</span>{" "}
+                    <span className="text-slate-600">{summary}</span>
+                    {copyState === "copied" && <span className="text-teal-700"> · copied</span>}
+                  </>
+                ) : (
+                  "Start a project"
+                )}
               </motion.span>
               <motion.span
                 layout="position"
                 aria-hidden
-                className="text-teal-700"
+                className="shrink-0 text-teal-700"
                 animate={reduce ? undefined : { x: [0, 4, 0] }}
                 transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
               >
@@ -157,84 +234,55 @@ export default function GlassPill() {
           ) : (
             <motion.div
               key="panel"
-              id="glass-panel"
+              id="enquiry-panel"
               role="region"
-              aria-label="Reservation details"
+              aria-label="Project enquiry details"
               layoutId="glass-shell"
               transition={morphTransition}
               style={{ borderRadius: 28 }}
-              className="glass w-[min(23rem,calc(100vw-4rem))] p-7 text-stone-800"
+              className="glass w-[min(26rem,calc(100vw-4rem))] p-7 text-slate-800"
             >
               <motion.div initial="hidden" animate="show" exit="exit" className="space-y-5">
                 <motion.div custom={0} variants={rowVariants} className="flex items-start justify-between gap-4">
-                  <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-extralight outline-none">
-                    Tonight, {time}
-                  </h3>
+                  <div>
+                    <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-extralight outline-none">
+                      Start a project
+                    </h3>
+                    <p className="mt-1 text-sm font-light text-slate-500">
+                      Shape an enquiry, then copy the summary to send through your usual channel.
+                    </p>
+                  </div>
                   <button
                     type="button"
                     onClick={close}
-                    aria-label="Close reservation details"
-                    className="-mr-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg text-stone-500 transition-colors duration-[var(--duration-micro)] hover:bg-white/60 hover:text-stone-900"
+                    aria-label="Close enquiry details"
+                    className="-mr-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg text-slate-500 transition-colors duration-[var(--duration-micro)] hover:bg-white/60 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
                   >
                     ×
                   </button>
                 </motion.div>
 
-                {/* Guest stepper */}
-                <motion.div custom={1} variants={rowVariants} className="flex items-center justify-between">
-                  <span id="guest-label" className="text-stone-500">Guests</span>
-                  <div className="flex items-center gap-2" role="group" aria-labelledby="guest-label">
-                    <motion.button
-                      type="button"
-                      aria-label="One fewer guest"
-                      disabled={guests <= 1}
-                      onClick={() => changeGuests(-1)}
-                      whileTap={{ scale: 0.9 }}
-                      transition={spring.snappy}
-                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white/50 text-lg disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      −
-                    </motion.button>
-                    <span className="w-16 text-center tabular-nums" aria-live="polite">
-                      <AnimatedNumber to={guests} /> {guestWord}
-                    </span>
-                    <motion.button
-                      type="button"
-                      aria-label="One more guest"
-                      disabled={guests >= 8}
-                      onClick={() => changeGuests(1)}
-                      whileTap={{ scale: 0.9 }}
-                      transition={spring.snappy}
-                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white/50 text-lg disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      +
-                    </motion.button>
-                  </div>
-                </motion.div>
-
-                {/* Time chips */}
-                <motion.div custom={2} variants={rowVariants}>
-                  <p id="time-label" className="mb-2 text-stone-500">Time</p>
-                  <div className="flex flex-wrap gap-2" role="group" aria-labelledby="time-label">
-                    {TIMES.map((t) => {
-                      const active = t === time;
+                {/* Project type chips */}
+                <motion.div custom={1} variants={rowVariants}>
+                  <p id="project-type-label" className="mb-2 text-slate-500">Project type</p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-labelledby="project-type-label">
+                    {PROJECT_TYPES.map((t) => {
+                      const active = t === projectType;
                       return (
                         <motion.button
                           key={t}
                           type="button"
                           aria-pressed={active}
-                          onClick={() => changeTime(t)}
+                          onClick={() => changeType(t)}
                           whileTap={{ scale: 0.93 }}
                           transition={spring.snappy}
-                          className={`relative min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm tabular-nums transition-colors duration-[var(--duration-micro)] ${
-                            active ? "text-white" : "border border-white/70 bg-white/45 text-stone-700 hover:bg-white/70"
-                          }`}
+                          className={chip(active)}
                         >
                           {active && (
                             <motion.span
-                              layoutId="time-chip"
+                              layoutId="project-type-chip"
                               transition={reduce ? { duration: 0 } : spring.snappy}
-                              className="absolute inset-0 rounded-full bg-stone-900"
+                              className="absolute inset-0 rounded-full bg-slate-900"
                             />
                           )}
                           <span className="relative">{t}</span>
@@ -244,18 +292,67 @@ export default function GlassPill() {
                   </div>
                 </motion.div>
 
-                <motion.dl custom={3} variants={rowVariants} className="space-y-2 text-[0.95rem]">
-                  <div className="flex justify-between">
-                    <dt className="text-stone-500">Seating</dt>
-                    <dd>Window</dd>
+                {/* Timeline chips */}
+                <motion.div custom={2} variants={rowVariants}>
+                  <p id="timeline-label" className="mb-2 text-slate-500">Timeline</p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-labelledby="timeline-label">
+                    {TIMELINES.map((t) => {
+                      const active = t === timeline;
+                      return (
+                        <motion.button
+                          key={t}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => changeTimeline(t)}
+                          whileTap={{ scale: 0.93 }}
+                          transition={spring.snappy}
+                          className={chip(active)}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="timeline-chip"
+                              transition={reduce ? { duration: 0 } : spring.snappy}
+                              className="absolute inset-0 rounded-full bg-teal-800"
+                            />
+                          )}
+                          <span className="relative">{t}</span>
+                        </motion.button>
+                      );
+                    })}
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-stone-500">Held for</dt>
-                    <dd>
-                      <AnimatedNumber to={15} /> minutes
-                    </dd>
+                </motion.div>
+
+                {/* Sites stepper */}
+                <motion.div custom={3} variants={rowVariants} className="flex items-center justify-between">
+                  <span id="sites-label" className="text-slate-500">Sites</span>
+                  <div className="flex items-center gap-2" role="group" aria-labelledby="sites-label">
+                    <motion.button
+                      type="button"
+                      aria-label="One fewer site"
+                      disabled={sites <= MIN_SITES}
+                      onClick={() => changeSites(-1)}
+                      whileTap={{ scale: 0.9 }}
+                      transition={spring.snappy}
+                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white/50 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      −
+                    </motion.button>
+                    <span className="w-20 text-center tabular-nums" aria-live="polite">
+                      <AnimatedNumber to={sites} /> {siteWord}
+                    </span>
+                    <motion.button
+                      type="button"
+                      aria-label="One more site"
+                      disabled={sites >= MAX_SITES}
+                      onClick={() => changeSites(1)}
+                      whileTap={{ scale: 0.9 }}
+                      transition={spring.snappy}
+                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white/50 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      +
+                    </motion.button>
                   </div>
-                </motion.dl>
+                </motion.div>
 
                 <motion.div custom={4} variants={rowVariants} aria-hidden>
                   <motion.div
@@ -267,23 +364,27 @@ export default function GlassPill() {
                 </motion.div>
 
                 <motion.div custom={5} variants={rowVariants}>
+                  <p className="mb-3 text-center text-sm text-slate-600" aria-live="polite">
+                    {summary}
+                  </p>
                   <motion.button
                     type="button"
-                    onClick={() => (confirmed ? close() : setConfirmed(true))}
+                    onClick={copySummary}
                     whileHover={reduce ? undefined : { scale: 1.02 }}
                     whileTap={{ scale: 0.96 }}
                     transition={spring.snappy}
-                    aria-live="polite"
-                    className={`w-full min-h-12 cursor-pointer rounded-full px-5 py-3 text-sm text-white transition-colors duration-[var(--duration-micro)] ${
-                      confirmed ? "bg-teal-700" : "bg-stone-900 hover:bg-teal-800"
+                    className={`w-full min-h-12 cursor-pointer rounded-full px-5 py-3 text-sm text-white transition-colors duration-[var(--duration-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                      copyState === "copied" ? "bg-teal-700" : "bg-slate-900 hover:bg-teal-800"
                     }`}
                   >
-                    {confirmed
-                      ? `Reserved ✓ ${guests} ${guestWord} · ${time} — tap to close`
-                      : `Confirm · ${guests} ${guestWord} · ${time}`}
+                    {copyState === "copied"
+                      ? "Copied ✓ — enquiry summary ready to paste"
+                      : "Copy enquiry summary"}
                   </motion.button>
-                  <p className="mt-3 text-center text-xs text-stone-500">
-                    Change anything above — pill, summary and button stay in sync. Esc closes.
+                  <p className="mt-3 text-center text-xs text-slate-500" role="status">
+                    {copyState === "failed"
+                      ? "Copying did not work in this browser — the summary above is yours to note down."
+                      : "Nothing is sent from this page — copying is all this does. Esc closes."}
                   </p>
                 </motion.div>
               </motion.div>
