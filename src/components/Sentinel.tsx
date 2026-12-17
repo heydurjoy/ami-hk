@@ -894,7 +894,7 @@ export default function Sentinel(props: Props) {
       {/* Soft gloss shadow beneath the floating core */}
       <motion.div
         aria-hidden
-        className="absolute bottom-[7%] left-[20%] h-5 w-3/5 rounded-[50%] bg-black/30 blur-md"
+        className="absolute bottom-[7%] left-[20%] h-5 w-3/5 rounded-[50%] bg-black/10 blur-md"
         animate={reduce ? undefined : { scaleX: [1, 0.86, 1], opacity: [0.5, 0.32, 0.5] }}
         transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -904,14 +904,14 @@ export default function Sentinel(props: Props) {
         <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="3 6" />
         <ellipse cx="100" cy="104" rx="92" ry="30" fill="none" stroke="currentColor" strokeOpacity="0.55" />
         <ellipse cx="100" cy="100" rx="80" ry="42" fill="none" stroke="currentColor" strokeOpacity="0.4" transform="rotate(-16 100 100)" />
-        <polygon points="48,62 68,34 100,26 132,34 152,62 140,116 118,146 100,156 82,146 60,116" fill="rgba(8,25,55,.55)" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.6" />
+        <polygon points="48,62 68,34 100,26 132,34 152,62 140,116 118,146 100,156 82,146 60,116" fill="rgba(10,77,255,.05)" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.6" />
         <polygon points="60,68 76,46 100,40 124,46 140,68 130,110 112,134 100,142 88,134 70,110" fill="none" stroke="currentColor" strokeOpacity="0.5" />
         <circle cx="79" cy="86" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
         <circle cx="121" cy="86" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="79" cy="86" r="4.5" fill="#ffffff" />
-        <circle cx="121" cy="86" r="4.5" fill="#ffffff" />
-        <polygon points="100,104 114,122 100,140 86,122" fill="none" stroke="#ffffff" strokeOpacity="0.95" strokeWidth="1.8" />
-        <circle cx="100" cy="122" r="4" fill="#ffffff" />
+        <circle cx="79" cy="86" r="4.5" fill="#0a0a0b" />
+        <circle cx="121" cy="86" r="4.5" fill="#0a0a0b" />
+        <polygon points="100,104 114,122 100,140 86,122" fill="none" stroke="#0a0a0b" strokeOpacity="0.85" strokeWidth="1.8" />
+        <circle cx="100" cy="122" r="4" fill="#0a4dff" />
       </svg>
 
       <canvas
@@ -932,7 +932,7 @@ export default function Sentinel(props: Props) {
 
       <p
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap z-20 rounded-full bg-[#04122e]/80 px-3 py-1 font-mono text-[0.6rem] tracking-[0.25em] text-cyan-100 backdrop-blur-sm"
+        className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap z-20 rounded-full border border-line bg-white/90 px-3 py-1 font-mono text-[0.6rem] tracking-[0.25em] text-muted backdrop-blur-sm"
       >
         SENTINEL · MISSION-CRITICAL SYSTEMS
       </p>
@@ -951,7 +951,7 @@ export default function Sentinel(props: Props) {
       {/* HUD mode / scan status pill (visual; announced via live region) */}
       <p
         aria-hidden
-        className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/30 bg-[#04122e]/85 px-3.5 py-1.5 text-white font-mono text-[0.62rem] tracking-[0.22em] backdrop-blur-md"
+        className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white/92 px-3.5 py-1.5 text-ink shadow-sm font-mono text-[0.62rem] tracking-[0.22em] backdrop-blur-md"
       >
         <span
           className="h-1.5 w-1.5 rounded-full"

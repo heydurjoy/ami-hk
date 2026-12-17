@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import ShaderField, { type ShaderPalette } from "./ShaderField";
 import Sentinel from "./Sentinel";
 
 /**
@@ -40,12 +39,6 @@ const hex = (h: string): [number, number, number] => [
   parseInt(h.slice(3, 5), 16) / 255,
   parseInt(h.slice(5, 7), 16) / 255,
 ];
-const toPalette = (c: Card): ShaderPalette => ({
-  top: hex(c.shader.top),
-  mid: hex(c.shader.mid),
-  bottom: hex(c.shader.bottom),
-  glow: hex(c.shader.glow),
-});
 
 const CARDS: Card[] = [
   {
@@ -188,9 +181,9 @@ export default function MotionReel() {
   }, []);
 
   const controlBtn =
-    "glass-chip relative z-10 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105 active:scale-95";
+    "relative z-10 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:border-ink/40 active:scale-95";
 
-  const chips = ["SOC ONLINE", "DAS LOCKED", "HK → APAC", "EPC READY"];
+  
 
   return (
     <section
@@ -211,173 +204,148 @@ export default function MotionReel() {
         pointerRef.current = { x: nx, y: ny };
         mvx.set(nx);
         mvy.set(ny);
-        e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-        e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
       }}
       onFocus={(e) => {
         if (e.target instanceof HTMLElement && e.target.matches(":focus-visible")) setFocusPaused(true);
       }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusPaused(false); }}
-      className="relative flex min-h-[100svh] w-full select-none flex-col overflow-hidden bg-[#04091a] pb-5 pt-24 text-white sm:pt-28"
+      className="relative flex min-h-[100svh] w-full select-none flex-col overflow-hidden bg-[#fafafa] pb-6 pt-24 text-ink sm:pt-28"
     >
-      {/* Stable brand field — accent glow shifts per capability, no repaint */}
-      <div aria-hidden className="absolute inset-0" style={{ background: card.bg }} />
-      <div className="absolute inset-0 opacity-55">
-        <ShaderField palette={toPalette(card)} active={!reduce && inView && visible} pointerRef={pointerRef} />
-      </div>
-      <div aria-hidden className="hero-grid absolute inset-0 opacity-60" />
-      <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(2,6,20,.5), transparent 30%, transparent 70%, rgba(2,6,20,.65))" }} />
+      <div aria-hidden className="hero-grid absolute inset-0" />
+      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(55% 45% at 82% 30%, rgba(10,77,255,.07), transparent 70%)" }} />
 
       <div className="shell relative z-10 flex flex-1 flex-col">
-        {/* Middle: headline left, Sentinel right — one shared grid */}
-        <div className="grid flex-1 items-center gap-8 py-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:py-4">
+        <div className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <motion.div
-            initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 26 }}
+            initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 140, damping: 20 }}
           >
-            <p className="font-mono text-[0.68rem] tracking-[0.34em] text-cyan-200">
-              AMI HK PTY LTD · HONG KONG — ASIA-PACIFIC
+            <p className="font-mono text-[0.68rem] tracking-[0.3em] text-accent">
+              AMI HK PTY LTD — HONG KONG
             </p>
-            <h1 className="mt-4 max-w-[13ch] text-[clamp(2.7rem,6.2vw,5.2rem)] font-extralight leading-[1.02] tracking-tight">
-              Engineering the infrastructure behind{" "}
-              <span className="font-normal text-cyan-100">mission-critical operations</span>
+            <h1 className="mt-5 max-w-[14ch] text-[clamp(2.8rem,6vw,5rem)] font-light leading-[1.02] tracking-[-0.03em]">
+              Engineering the infrastructure behind mission-critical operations.
             </h1>
-            <p className="mt-5 max-w-xl text-base font-light leading-relaxed text-slate-200 sm:text-lg">
+            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-muted">
               ICT EPC and systems integration for defence, government, transport
               and critical infrastructure — cybersecurity, DAS &amp; telecom,
               specialised sourcing and lifecycle support.
             </p>
-            <p className="mt-6 font-mono text-[0.68rem] tracking-[0.3em] text-cyan-100/90">
-              DESIGN · SOURCE · INTEGRATE · DELIVER
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#enquiry" className="glass-chip inline-flex min-h-12 items-center rounded-full px-6 text-sm font-normal text-white transition-transform hover:scale-[1.03] active:scale-95">
+            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.68rem] tracking-[0.24em] text-soft">
+              {["DESIGN", "SOURCE", "INTEGRATE", "DELIVER"].map((w, i) => (
+                <span key={w} className="flex items-center gap-3">
+                  {i > 0 && <span aria-hidden className="h-px w-6 bg-line" />}
+                  {w}
+                </span>
+              ))}
+            </div>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a href="#enquiry" className="inline-flex min-h-12 items-center rounded-full bg-ink px-7 text-sm text-white transition-transform hover:scale-[1.03] active:scale-95">
                 Start a project
               </a>
-              <a href="#capabilities" className="inline-flex min-h-12 items-center rounded-full border border-white/35 px-6 text-sm text-white transition-colors hover:bg-white/10">
-                Explore capabilities
+              <a href="#capabilities" className="inline-flex min-h-12 items-center rounded-full border border-ink/20 bg-white px-7 text-sm text-ink transition-colors hover:border-ink/50">
+                Capabilities
               </a>
             </div>
           </motion.div>
 
-          {/* Sentinel orb panel — fully inside the grid */}
-          <motion.div
-            className="mx-auto w-full max-w-[34rem]"
-            initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 30, scale: reduce ? 1 : 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+          {/* Sentinel instrument panel */}
+          <motion.figure
+            className="mx-auto w-full max-w-[32rem]"
+            initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 28 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 120, damping: 18, delay: 0.12 }}
           >
             <motion.div className="relative" style={{ x: orbX, y: orbY }}>
-              <div className="liquid-glass orb-frame relative aspect-square w-full overflow-hidden rounded-full">
-                <div aria-hidden className="absolute inset-[6%] rounded-full border border-cyan-200/25" />
-                <div aria-hidden className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(55% 55% at 50% 46%, ${card.sentinel.color}33, transparent 70%)`, transition: "background 700ms ease" }} />
-                <div className="absolute inset-[4%] z-10">
+              <div className="orb-frame relative aspect-square w-full overflow-hidden rounded-[1.5rem]">
+                <span aria-hidden className="absolute left-4 top-4 z-20 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
+                  FIG. 01 — SENTINEL
+                </span>
+                <span aria-hidden className="absolute right-4 top-4 z-20 flex items-center gap-2 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  LIVE
+                </span>
+                <div className="absolute inset-[5%] z-10">
                   <Sentinel
                     title={card.title}
                     mode={card.sentinel.mode}
                     statuses={card.sentinel.statuses}
-                    color={hex(card.sentinel.color)}
-                    hot={hex(card.sentinel.hot)}
-                    light={card.sentinel.light}
+                    color={[0.04, 0.3, 1]}
+                    hot={[0.04, 0.05, 0.12]}
+                    light
                     reduce={reduce}
                     active={visible}
                     pointerRef={pointerRef}
                   />
                 </div>
-                <span aria-hidden className="glass-chip absolute left-[9%] top-[11%] z-20 rounded-full px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.22em] text-white">
-                  SENTINEL · LIVE
-                </span>
-                <span aria-hidden className="glass-chip absolute bottom-[11%] right-[9%] z-20 rounded-full px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.22em] text-white">
+                <span aria-hidden className="absolute bottom-4 left-4 z-20 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
                   TAP TO SCAN
+                </span>
+                <span aria-hidden className="absolute bottom-4 right-4 z-20 font-mono text-[0.6rem] tracking-[0.24em] text-muted">
+                  HK → APAC
                 </span>
               </div>
             </motion.div>
-            <ul aria-hidden className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {chips.map((chip) => (
-                <li key={chip} className="glass-chip flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-center font-mono text-[0.58rem] tracking-[0.18em] text-white">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300 shadow-[0_0_10px_2px_rgba(103,232,249,.9)]" />
-                  {chip}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
+            <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-sm text-muted">
+              <span>{card.title} — {card.sub}</span>
+              <span className="shrink-0 font-mono text-xs tabular-nums" aria-hidden>
+                {String(index + 1).padStart(2, "0")} / {String(CARDS.length).padStart(2, "0")}
+              </span>
+            </figcaption>
+          </motion.figure>
         </div>
 
-        {/* Capability dock — its own row, never overlapping */}
-        <motion.div
-          className="liquid-glass relative z-10 rounded-[1.75rem] px-5 pb-5 pt-2 sm:px-7"
-          initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 36 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.3 }}
-        >
-          <div className="relative z-10 flex gap-1.5">
+        {/* Capability index strip */}
+        <div className="relative border-t border-line">
+          <div aria-hidden className="absolute -top-px left-0 h-[2px] bg-accent transition-[width] duration-100" style={{ width: `${((index + (reduce || !autoplay ? 1 : progress)) / CARDS.length) * 100}%` }} />
+          <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7">
             {CARDS.map((c, i) => (
-              <button
-                key={c.title}
-                type="button"
-                aria-label={`Go to card ${i + 1}: ${c.title}`}
-                aria-current={i === index || undefined}
-                onClick={() => goTo(i, true)}
-                className="flex h-11 flex-1 cursor-pointer items-center"
-              >
-                <span className="relative h-1 w-full overflow-hidden rounded-full bg-white/20">
-                  <span
-                    className="absolute inset-0 origin-left rounded-full bg-cyan-200"
-                    style={{ transform: `scaleX(${i < index ? 1 : i === index ? (reduce || !autoplay ? 1 : Math.max(progress, 0.04)) : 0})` }}
-                  />
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="relative z-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={index}
-                className="min-w-0 flex-1 basis-64"
-                initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: reduce ? 0 : -10, transition: { duration: 0.16 } }}
-                transition={{ type: "spring", stiffness: 200, damping: 24 }}
-              >
-                <p className="font-mono text-[0.65rem] tracking-[0.32em] text-cyan-200">{card.kicker}</p>
-                <h2 className="mt-1 text-[clamp(2.1rem,5.4vw,4.2rem)] font-light leading-none tracking-tight text-white">
-                  {card.title}
-                </h2>
-                <p className="mt-2 max-w-xl text-sm font-light leading-snug text-slate-200 sm:text-base">{card.sub}</p>
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="flex shrink-0 items-center gap-4">
-              <p className="font-mono text-sm tabular-nums text-white" aria-hidden>
-                {String(index + 1).padStart(2, "0")}
-                <span className="text-white/55">{" / "}{String(CARDS.length).padStart(2, "0")}</span>
-              </p>
-              <div className="flex gap-2">
-                <button type="button" aria-label="Previous card" className={controlBtn} onClick={() => goTo(index - 1, true)}>
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5 L8 12 L15 19" /></svg>
-                </button>
+              <li key={c.title} className="border-r border-line last:border-r-0 max-lg:[&:nth-child(4)]:border-r-0 max-sm:[&:nth-child(2)]:border-r-0 max-sm:[&:nth-child(4)]:border-r-0 max-sm:[&:nth-child(6)]:border-r-0">
                 <button
                   type="button"
-                  aria-label={autoplay && !reduce ? "Pause auto-play" : "Play auto-play"}
-                  aria-pressed={autoplay && !reduce}
-                  className={controlBtn}
-                  onClick={() => { setAutoplay((a) => !a); setHoverPaused(false); setInteractPaused(false); elapsed.current = 0; setProgress(0); }}
+                  aria-label={`Go to ${c.title}`}
+                  aria-current={i === index || undefined}
+                  onClick={() => goTo(i, true)}
+                  className={`flex min-h-16 w-full cursor-pointer flex-col justify-center gap-1 px-4 py-3 text-left transition-colors hover:bg-white ${i === index ? "bg-white" : ""}`}
                 >
-                  {autoplay && !reduce ? (
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
-                  )}
+                  <span className={`font-mono text-[0.62rem] tracking-[0.22em] ${i === index ? "text-accent" : "text-faint"}`}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className={`text-[0.82rem] leading-tight ${i === index ? "font-medium text-ink" : "text-muted"}`}>
+                    {c.title}
+                  </span>
                 </button>
-                <button type="button" aria-label="Next card" className={controlBtn} onClick={() => goTo(index + 1, true)}>
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5 L16 12 L9 19" /></svg>
-                </button>
-              </div>
+              </li>
+            ))}
+          </ol>
+          <div className="flex items-center justify-between border-t border-line py-2">
+            <p className="font-mono text-[0.62rem] tracking-[0.24em] text-faint">
+              {card.kicker}
+            </p>
+            <div className="flex gap-2">
+              <button type="button" aria-label="Previous capability" className={controlBtn} onClick={() => goTo(index - 1, true)}>
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5 L8 12 L15 19" /></svg>
+              </button>
+              <button
+                type="button"
+                aria-label={autoplay && !reduce ? "Pause auto-play" : "Play auto-play"}
+                aria-pressed={autoplay && !reduce}
+                className={controlBtn}
+                onClick={() => { setAutoplay((a) => !a); setHoverPaused(false); setInteractPaused(false); elapsed.current = 0; setProgress(0); }}
+              >
+                {autoplay && !reduce ? (
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+                )}
+              </button>
+              <button type="button" aria-label="Next capability" className={controlBtn} onClick={() => goTo(index + 1, true)}>
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5 L16 12 L9 19" /></svg>
+              </button>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       <p className="sr-only" role="status">{announce}</p>

@@ -133,7 +133,7 @@ export function CapabilitiesSection() {
     <section id="capabilities" className="stage">
       <div className="shell">
         <SectionHead
-          eyebrow="Capabilities"
+          eyebrow="01 — Capabilities"
           title="What we engineer"
           lede="ICT EPC and systems integration for mission-critical and defence environments — from feasibility to lifecycle support."
         />
@@ -290,7 +290,7 @@ export function StackSection() {
     <section ref={scope} className="stage">
       <div className="shell">
         <SectionHead
-          eyebrow="Mission-critical stack"
+          eyebrow="02 — Mission-critical stack"
           title="One stack, engineered as a system"
           lede="From operations down to facility, every layer is designed for the environments where failure is not an option."
         />
@@ -352,7 +352,7 @@ export function DeliverySection() {
     <section id="delivery" className="stage">
       <div className="shell">
         <SectionHead
-          eyebrow="Delivery"
+          eyebrow="03 — Delivery"
           title="Design. Source. Integrate. Deliver."
           lede="A gated delivery model for project delivery in mission-critical environments — every stage verified before the next begins."
         />
@@ -485,8 +485,8 @@ function CyberLoopVisual() {
               cx={x}
               cy={y}
               r="31"
-              fill="rgba(10,28,64,0.9)"
-              stroke="rgba(103,232,249,0.45)"
+              fill="#ffffff"
+              stroke="#d7dde8"
               strokeWidth="1"
             />
             <text
@@ -535,7 +535,7 @@ export function CyberLoopSection() {
     <section className="stage">
       <div className="shell">
         <SectionHead
-          eyebrow="Cybersecurity"
+          eyebrow="04 — Cybersecurity"
           title="A closed loop: SOC, SIEM, SOR"
           lede="Data sources feed collection, SIEM correlation and analytics; the SOC monitors and SOR responds — and every cycle improves the next."
         />
@@ -617,7 +617,7 @@ export function MarketsSection() {
     <section id="markets" className="stage">
       <div className="shell">
         <SectionHead
-          eyebrow="Markets"
+          eyebrow="05 — Markets"
           title="Where we work"
           lede="Environments where communications, security and availability cannot fail."
         />
@@ -718,7 +718,7 @@ export function WhySection() {
   return (
     <section className="stage">
       <div className="shell">
-        <SectionHead eyebrow="Why AMI HK" title="Why AMI HK" />
+        <SectionHead eyebrow="06 — Why AMI HK" title="Why AMI HK" />
         <motion.ul
           variants={staggerParent}
           initial="hidden"

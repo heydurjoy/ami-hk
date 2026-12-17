@@ -25,7 +25,7 @@ const positioning = [
 export default function About() {
   return (
     <>
-      <section className="stage">
+      <section className="stage pt-32 sm:pt-36">
         <div className="shell">
           <p className="eyebrow mb-6">About AMI HK</p>
           <h1 className="max-w-2xl text-4xl font-extralight leading-tight text-ink sm:text-5xl">

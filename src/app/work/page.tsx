@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Delivery() {
   return (
     <>
-      <section className="stage">
+      <section className="stage pt-32 sm:pt-36">
         <div className="shell">
           <p className="eyebrow mb-6">Delivery &amp; markets</p>
           <h1 className="max-w-2xl text-4xl font-extralight leading-tight text-ink sm:text-5xl">

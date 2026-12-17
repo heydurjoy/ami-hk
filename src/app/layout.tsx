@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <Nav />
           <main>{children}</main>
-          <footer className="relative overflow-clip border-t border-white/10 bg-gradient-to-br from-[#0a1e46] via-[#04102e] to-[#02181f] py-12 text-sm text-faint"><div className="shell">
+          <footer className="relative overflow-clip border-t border-line bg-white py-12 text-sm text-muted"><div className="shell">
             <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-8">
               <div>
                 <p className="text-base font-semibold tracking-[0.18em] text-ink">
@@ -70,7 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <a
                     key={l.href}
                     href={l.href}
-                    className="rounded-sm text-soft transition-colors duration-[var(--duration-micro)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+                    className="rounded-sm text-soft transition-colors duration-[var(--duration-micro)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                   >
                     {l.label}
                   </a>
