@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* ------------------------------------------------------------------ */
+/* Design system: one palette, one type scale, one spacing rhythm,     */
+/* one motion scale. Tokens here mirror src/lib/motion.ts.             */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #fafaf9;
+  --color-ink: #292524;
+  --color-soft: #57534e;
+  --color-muted: #78716c;
+  --color-faint: #a8a29e;
+  --color-line: #e7e5e4;
+  --color-accent: #0f766e;
+  --color-accent-bright: #14b8a6;
+
+  --radius-card: 1rem;
+  --radius-panel: 1.75rem;
+
+  --ease-out-house: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+  /* Motion tokens (mirror src/lib/motion.ts) */
+  --duration-micro: 180ms;
+  --duration-standard: 350ms;
+  --duration-expressive: 700ms;
+  --ease-out-house: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Layout tokens: equal left/right edges on every section, every page */
+  --shell-max: 48rem;
+  --shell-pad: 1.5rem;
+}
+
+html { scroll-behavior: auto; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: #99f6e4; }
+
+/* Visible, consistent keyboard focus — state feedback, not decoration. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* The shell: one container, identical edges everywhere. */
+.shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--shell-max);
+  padding-inline: var(--shell-pad);
+}
+
+/* One section per screen: each idea gets a full stage, centred. */
+.stage {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 6rem;
+}
+
+/* Type scale */
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.title {
+  font-size: clamp(1.875rem, 5vw, 2.25rem);
+  font-weight: 200;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.lede {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+/* Frosted glass with rim light (glass-pill morph). */
+.glass {
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 24px 60px rgba(41, 37, 36, 0.12);
+}
+
+/* Cross-document View Transitions: page changes fade/slide in Chromium,
+   plain navigation everywhere else. Works because pages are static files.
+   Entrance standard duration; exit ~0.7× (entrance/exit symmetry rule). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) {
+  animation: vt-out calc(var(--duration-standard) * 0.7) ease both;
+}
+::view-transition-new(root) {
+  animation: vt-in var(--duration-standard) var(--ease-out-house) both;
+}
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* --- Native CSS scroll-driven animations (zero JS) --- */
+@keyframes css-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes css-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Fallback first: content is fully visible with no support. */
+.css-reveal { opacity: 1; }
+.css-progress { transform-origin: left; }
+@supports (animation-timeline: view()) {
+  .css-reveal {
+    animation: css-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .css-progress {
+    animation: css-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .css-reveal, .css-progress { animation: none; }
+}
