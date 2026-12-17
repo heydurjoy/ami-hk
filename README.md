@@ -18,6 +18,16 @@ The home page opens with the taste demo, very very motion on purpose:
    with springy overshoot entrances, staggered title letters, colour-field
    crossfades and a slow camera push; the last card is an outro montage
    of all the motifs, then it loops.
+   The colour field is a **raw-WebGL fragment shader**
+   (`src/components/ShaderField.tsx`, no three.js, no new dependencies):
+   domain-warped fbm noise / aurora flow over a cyclorama horizon glow,
+   palette lerping smoothly to each card's colours, gentle pointer/touch
+   parallax warp. DPR capped (1.5, 1.25 on small screens), drawing pauses
+   off-screen / tab-hidden, context-loss safe. No WebGL or reduced
+   motion → the CSS gradient underneath shows instead; canvas is
+   aria-hidden and pointer-events-none. Tweak palettes via each card's
+   `shader` stops in `MotionReel.tsx`; tweak the look in the `FRAG`
+   shader in `ShaderField.tsx`.
    Controls: click/tap the stage or use ←/→ (when focused) to advance,
    progress segments jump to a card, prev/play-pause/next bottom-right.
    Pauses on hover, keyboard focus, interaction (resumes after 5s idle),
@@ -47,8 +57,8 @@ python3 -m http.server 4173 --directory out   # → http://localhost:4173
 # (or: npx serve out)
 ```
 
-Deploying later = uploading `out/` to any static host (Vercel, Netlify,
-GitHub Pages, nginx…). Not deployed yet, by choice.
+Live at https://ami-hk.vercel.app (repo heydurjoy/ami-hk, Vercel
+Git-linked, `main` auto-deploys). Any static host works equally.
 
 ## How static export is configured
 
@@ -81,9 +91,9 @@ on any plain file server). Pages: `/`, `/work/`, `/about/`.
    Motion (`MotionConfig reducedMotion="user"`), GSAP (`matchMedia`), Lenis
    (disabled), and CSS.
 
-Deliberately skipped: React Three Fiber/WebGL. It would add ~hundreds of KB
-and visual clutter for an accent; smoothness here comes from springs +
-inertia, not shaders. Easy to add later as a lazy-loaded hero accent.
+WebGL is raw (no React Three Fiber / three.js — that would add ~hundreds
+of KB). One fullscreen fragment shader as the reel's living background;
+everything else stays springs + inertia.
 
 ## Stack (installed versions)
 
@@ -99,6 +109,7 @@ inertia, not shaders. Easy to add later as a lazy-loaded hero accent.
 | --- | --- |
 | Scroll inertia (`lerp`) | `src/components/Providers.tsx` |
 | Hero / springs / drag / magnetic | `src/components/MotionDemos.tsx` |
+| WebGL shader field (palette / FRAG) | `src/components/ShaderField.tsx`, card `shader` stops in `MotionReel.tsx` |
 | Pinned scrub / SplitText | `src/components/GsapDemos.tsx` |
 | CSS timelines / page transitions | `src/app/globals.css` |
 | Page content | `src/app/page.tsx`, `src/app/work/page.tsx`, `src/app/about/page.tsx` |

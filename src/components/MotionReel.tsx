@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import ShaderField, { type ShaderPalette } from "./ShaderField";
 
 /**
  * The taste demo: a web-native motion reel. One template repeated —
@@ -9,7 +10,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
  * Auto-plays on a two-beat cadence (2 × ~1.2s so copy stays readable),
  * click / tap / arrow keys advance, pauses on hover, focus and
  * interaction, resumes after a few idle seconds. Original CSS/SVG
- * shapes only. Transform/opacity throughout.
+ * shapes only. Transform/opacity throughout. The colour field is a
+ * raw-WebGL fragment shader (ShaderField.tsx) that lerps its palette
+ * per card and warps gently with the pointer; CSS gradient underneath
+ * is the no-WebGL / reduced-motion fallback.
  */
 
 const CADENCE_MS = 2400;
@@ -21,7 +25,21 @@ type Card = {
   floor: string;
   ink: string;
   motif: "spring" | "scrub" | "wave" | "grid" | "glass" | "stack" | "montage";
+  /** WebGL colour-field stops (top/mid/bottom/glow), matching `bg`. */
+  shader: { top: string; mid: string; bottom: string; glow: string };
 };
+
+const hex = (h: string): [number, number, number] => [
+  parseInt(h.slice(1, 3), 16) / 255,
+  parseInt(h.slice(3, 5), 16) / 255,
+  parseInt(h.slice(5, 7), 16) / 255,
+];
+const toPalette = (c: Card): ShaderPalette => ({
+  top: hex(c.shader.top),
+  mid: hex(c.shader.mid),
+  bottom: hex(c.shader.bottom),
+  glow: hex(c.shader.glow),
+});
 
 const CARDS: Card[] = [
   {
@@ -31,6 +49,7 @@ const CARDS: Card[] = [
     floor: "rgba(255,190,160,.45)",
     ink: "#fff7f2",
     motif: "spring",
+    shader: { top: "#ff7a59", mid: "#f43f2e", bottom: "#c22418", glow: "#ffbea0" },
   },
   {
     title: "GSAP",
@@ -39,6 +58,7 @@ const CARDS: Card[] = [
     floor: "rgba(170,200,255,.45)",
     ink: "#f2f6ff",
     motif: "scrub",
+    shader: { top: "#4f7cff", mid: "#2451e6", bottom: "#14339e", glow: "#aac8ff" },
   },
   {
     title: "LENIS",
@@ -47,6 +67,7 @@ const CARDS: Card[] = [
     floor: "rgba(170,255,240,.4)",
     ink: "#f0fdfa",
     motif: "wave",
+    shader: { top: "#2dd4bf", mid: "#0d9488", bottom: "#0a5f55", glow: "#aafff0" },
   },
   {
     title: "TASTE",
@@ -55,6 +76,7 @@ const CARDS: Card[] = [
     floor: "rgba(255,235,180,.5)",
     ink: "#fffbeb",
     motif: "grid",
+    shader: { top: "#fbbf24", mid: "#f59e0b", bottom: "#c26704", glow: "#ffebb4" },
   },
   {
     title: "GLASS",
@@ -63,6 +85,7 @@ const CARDS: Card[] = [
     floor: "rgba(235,200,255,.45)",
     ink: "#faf5ff",
     motif: "glass",
+    shader: { top: "#c084fc", mid: "#9333ea", bottom: "#5b1da3", glow: "#ebc8ff" },
   },
   {
     title: "STATIC",
@@ -71,6 +94,7 @@ const CARDS: Card[] = [
     floor: "rgba(180,200,230,.35)",
     ink: "#f8fafc",
     motif: "stack",
+    shader: { top: "#475569", mid: "#1e293b", bottom: "#0b1220", glow: "#b4c8e6" },
   },
   {
     title: "ALL OF IT",
@@ -79,6 +103,7 @@ const CARDS: Card[] = [
     floor: "rgba(255,255,255,.55)",
     ink: "#701a3d",
     motif: "montage",
+    shader: { top: "#fdf4ff", mid: "#f5d0fe", bottom: "#f9a8d4", glow: "#ffffff" },
   },
 ];
 
@@ -275,6 +300,7 @@ export default function MotionReel() {
   const elapsed = useRef(0);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stageRef = useRef<HTMLElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
 
   const card = CARDS[index];
   const playing =
@@ -333,7 +359,14 @@ export default function MotionReel() {
         if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1, true); }
       }}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverPaused(true); }}
-      onPointerLeave={() => setHoverPaused(false)}
+      onPointerLeave={() => { setHoverPaused(false); pointerRef.current = { x: 0, y: 0 }; }}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        pointerRef.current = {
+          x: ((e.clientX - r.left) / r.width) * 2 - 1,
+          y: -(((e.clientY - r.top) / r.height) * 2 - 1),
+        };
+      }}
       onFocus={(e) => {
         // Pause for keyboard focus only; a mouse click focusing the stage
         // should not freeze auto-play forever.
@@ -363,6 +396,14 @@ export default function MotionReel() {
           <div className="absolute inset-x-0 bottom-[21%] h-px bg-white/25" />
         </motion.div>
       </AnimatePresence>
+
+      {/* WebGL living colour field over the CSS field (fallback below).
+          Reduced motion / no WebGL → canvas stays transparent. */}
+      <ShaderField
+        palette={toPalette(card)}
+        active={!reduce && inView && visible}
+        pointerRef={pointerRef}
+      />
 
       {/* Slow camera push */}
       <motion.div
@@ -480,7 +521,7 @@ export default function MotionReel() {
       {/* Mono footer + controls */}
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-5 sm:px-10">
         <p className="hidden font-mono text-[0.65rem] leading-relaxed tracking-[0.22em] opacity-80 sm:block">
-          STATIC EXPORT · NO SERVER
+          WEBGL SHADER FIELD · STATIC EXPORT
           <br />
           TAP / ARROW KEYS TO ADVANCE
         </p>
