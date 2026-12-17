@@ -134,7 +134,7 @@ export function CapabilitiesSection() {
           title="What we engineer"
           lede="ICT EPC and systems integration for mission-critical and defence environments — from feasibility to lifecycle support."
         />
-        <div className="mt-14 grid gap-10 md:grid-cols-[1fr_1.15fr] md:gap-16">
+        <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.15fr] md:gap-16">
           <motion.ul
             variants={staggerParent}
             initial="hidden"
@@ -195,7 +195,7 @@ export function CapabilitiesSection() {
                   {capability.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm text-soft"
+                      className="rounded-full glass-card px-3.5 py-1.5 text-sm text-soft"
                     >
                       {tag}
                     </li>
@@ -291,11 +291,11 @@ export function StackSection() {
           title="One stack, engineered as a system"
           lede="From operations down to facility, every layer is designed for the environments where failure is not an option."
         />
-        <ol className="mt-14 space-y-3">
+        <ol className="mt-10 space-y-3">
           {stackLayers.map((layer, i) => (
             <li
               key={layer.name}
-              className="stack-layer flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-card border border-line bg-white px-6 py-5"
+              className="stack-layer flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-card glass-card px-6 py-5"
               style={{ marginLeft: `${i * 0.75}rem` }}
             >
               <span className="w-40 shrink-0 text-xl font-extralight text-ink">
@@ -310,7 +310,7 @@ export function StackSection() {
           {stackPriorities.map((priority) => (
             <span
               key={priority}
-              className="stack-priority rounded-full border border-line bg-white px-3.5 py-1.5 text-sm text-soft"
+              className="stack-priority rounded-full glass-card px-3.5 py-1.5 text-sm text-soft"
             >
               {priority}
             </span>
@@ -360,7 +360,7 @@ export function DeliverySection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
+          className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
         >
           {mantraSteps.map((step, i) => (
             <motion.li key={step.word} variants={fadeUp} className="border-t border-line pt-5">
@@ -376,7 +376,7 @@ export function DeliverySection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mt-16"
+          className="mt-10"
         >
           <motion.p variants={fadeUp} className="eyebrow mb-5">
             Delivery gates
@@ -384,7 +384,7 @@ export function DeliverySection() {
           <motion.ol variants={fadeUp} className="flex flex-wrap items-center gap-y-3">
             {deliveryGates.map((gate, i) => (
               <li key={gate} className="flex items-center">
-                <span className="rounded-full border border-line bg-white px-4 py-2 text-soft">
+                <span className="rounded-full glass-card px-4 py-2 text-soft">
                   {gate}
                 </span>
                 {i < deliveryGates.length - 1 ? (
@@ -537,7 +537,7 @@ export function CyberLoopSection() {
           title="A closed loop: SOC, SIEM, SOR"
           lede="Data sources feed collection, SIEM correlation and analytics; the SOC monitors and SOR responds — and every cycle improves the next."
         />
-        <div className="mt-14 grid items-center gap-12 md:grid-cols-2 md:gap-16">
+        <div className="mt-10 grid items-center gap-12 md:grid-cols-2 md:gap-16">
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -624,7 +624,7 @@ export function MarketsSection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mt-14 border-t border-line"
+          className="mt-10 border-t border-line"
         >
           {markets.map((market, i) => {
             const selected = i === active;
@@ -722,7 +722,7 @@ export function WhySection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mt-14 grid gap-x-14 sm:grid-cols-2"
+          className="mt-10 grid gap-x-14 sm:grid-cols-2"
         >
           {whyPoints.map((point) => (
             <motion.li key={point.title} variants={fadeUp} className="border-t border-line py-6">

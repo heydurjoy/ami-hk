@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import ShaderField, { type ShaderPalette } from "./ShaderField";
 import Sentinel from "./Sentinel";
 
@@ -112,11 +112,11 @@ const CARDS: Card[] = [
     title: "AMI HK",
     kicker: "HONG KONG · ASIA-PACIFIC",
     sub: "DESIGN · SOURCE · INTEGRATE · DELIVER",
-    bg: "radial-gradient(120% 90% at 50% 0%, #f8fafc 0%, #dbeafe 45%, #a5c8f0 100%)",
-    floor: "rgba(255,255,255,.55)",
-    ink: "#0d2c54",
-    sentinel: { mode: "DESIGN · SOURCE · INTEGRATE · DELIVER", statuses: ["DESIGN READY", "SOURCE READY", "INTEGRATE READY", "DELIVER READY"], color: "#17457f", hot: "#0d2c54", light: true },
-    shader: { top: "#f8fafc", mid: "#dbeafe", bottom: "#a5c8f0", glow: "#ffffff" },
+    bg: "radial-gradient(120% 90% at 50% 0%, #1d4ed8 0%, #172554 55%, #050b24 100%)",
+    floor: "rgba(147,197,253,.45)",
+    ink: "#eff6ff",
+    sentinel: { mode: "DESIGN · SOURCE · INTEGRATE · DELIVER", statuses: ["DESIGN READY", "SOURCE READY", "INTEGRATE READY", "DELIVER READY"], color: "#93c5fd", hot: "#ffffff" },
+    shader: { top: "#1d4ed8", mid: "#172554", bottom: "#04091f", glow: "#93c5fd" },
   },
 ];
 
@@ -137,6 +137,19 @@ export default function MotionReel() {
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stageRef = useRef<HTMLElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const mvx = useMotionValue(0);
+  const mvy = useMotionValue(0);
+  const px = useSpring(mvx, { stiffness: 55, damping: 16, mass: 0.7 });
+  const py = useSpring(mvy, { stiffness: 55, damping: 16, mass: 0.7 });
+  const orbX = useTransform(px, (v) => v * 16);
+  const orbY = useTransform(py, (v) => v * -12);
+  const typeX = useTransform(px, (v) => v * -26);
+  const chipX = useTransform(px, (v) => v * 30);
+  const chipY = useTransform(py, (v) => v * -20);
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start start", "end start"] });
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 0.93]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 0.25]);
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90]);
 
   const card = CARDS[index];
   const playing =
@@ -182,7 +195,9 @@ export default function MotionReel() {
   }, []);
 
   const controlBtn =
-    "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-current/40 bg-black/10 backdrop-blur-sm transition-colors hover:bg-black/20";
+    "glass-chip relative z-10 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105 active:scale-95";
+
+  const chips = ["SOC ONLINE", "DAS LOCKED", "HK → APAC", "EPC READY"];
 
   return (
     <section
@@ -195,218 +210,292 @@ export default function MotionReel() {
         if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1, true); }
       }}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverPaused(true); }}
-      onPointerLeave={() => { setHoverPaused(false); pointerRef.current = { x: 0, y: 0 }; }}
+      onPointerLeave={() => { setHoverPaused(false); pointerRef.current = { x: 0, y: 0 }; mvx.set(0); mvy.set(0); }}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
-        pointerRef.current = {
-          x: ((e.clientX - r.left) / r.width) * 2 - 1,
-          y: -(((e.clientY - r.top) / r.height) * 2 - 1),
-        };
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
+        pointerRef.current = { x: nx, y: ny };
+        mvx.set(nx);
+        mvy.set(ny);
+        e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+        e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
       }}
       onFocus={(e) => {
-        // Pause for keyboard focus only; a mouse click focusing the stage
-        // should not freeze auto-play forever.
         if (e.target instanceof HTMLElement && e.target.matches(":focus-visible")) setFocusPaused(true);
       }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusPaused(false); }}
       onClick={() => goTo(index + 1, true)}
-      className="relative h-[calc(100svh-4.5rem)] min-h-[36rem] w-full cursor-pointer select-none overflow-hidden"
+      className="relative h-[100svh] min-h-[42rem] w-full cursor-pointer select-none overflow-hidden bg-[#04091a]"
       style={{ color: card.ink }}
     >
-      {/* Colour field + cyclorama floor */}
+      {/* Full-bleed colour field */}
       <AnimatePresence initial={false}>
         <motion.div
           key={index}
           aria-hidden
           className="absolute inset-0"
           style={{ background: card.bg }}
-          initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 1.07 }}
+          initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 1.08 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div
-            className="absolute inset-x-[-20%] bottom-[-38%] h-[62%] rounded-[50%]"
-            style={{ background: `radial-gradient(50% 50% at 50% 50%, ${card.floor} 0%, transparent 70%)` }}
-          />
-          <div className="absolute inset-x-0 bottom-[21%] h-px bg-white/25" />
-        </motion.div>
+        />
       </AnimatePresence>
-
-      {/* WebGL living colour field over the CSS field (fallback below).
-          Reduced motion / no WebGL → canvas stays transparent. */}
       <ShaderField
         palette={toPalette(card)}
         active={!reduce && inView && visible}
         pointerRef={pointerRef}
       />
-
-      {/* Sentinel guardian core: persistent across cards (outside the
-          per-card camera push so it never remounts/reassembles);
-          colour + HUD mode morph per capability. */}
-      <div className="absolute left-1/2 top-[10.25rem] h-[min(40svh,23rem)] w-[min(88vw,23rem)] -translate-x-1/2 sm:top-40">
-        <Sentinel
-          title={card.title}
-          mode={card.sentinel.mode}
-          statuses={card.sentinel.statuses}
-          color={hex(card.sentinel.color)}
-          hot={hex(card.sentinel.hot)}
-          light={card.sentinel.light}
-          reduce={reduce}
-          active={visible}
-          pointerRef={pointerRef}
-        />
-      </div>
-
-      {/* Slow camera push */}
-      <motion.div
-        key={`cam-${index}`}
+      <div aria-hidden className="hero-grid absolute inset-0" />
+      <div
+        aria-hidden
         className="absolute inset-0"
-        initial={{ scale: 1 }}
-        animate={{ scale: reduce ? 1 : 1.045 }}
-        transition={{ duration: CADENCE_MS / 1000, ease: "linear" }}
+        style={{
+          background:
+            "radial-gradient(75% 60% at 72% 38%, transparent 40%, rgba(2,6,20,.55) 100%), linear-gradient(180deg, rgba(2,6,20,.45), transparent 26%, transparent 62%, rgba(2,6,20,.72))",
+        }}
+      />
+
+      <motion.div
+        className="absolute inset-0"
+        style={{ scale: heroScale, opacity: heroOpacity, y: heroY }}
       >
-        {/* Huge title bottom-left + one-line subtitle */}
-        <div className="absolute bottom-[13%] left-0 px-6 sm:px-10">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div
-              key={index}
-              exit={{ opacity: 0, y: reduce ? 0 : -26, transition: { duration: 0.18 } }}
+        {/* Giant outlined type behind the glass */}
+        <motion.p
+          aria-hidden
+          className="text-outline pointer-events-none absolute left-[-1%] top-[13%] whitespace-nowrap text-[27vw] font-bold leading-none tracking-[-0.04em] lg:text-[19vw]"
+          style={{ x: typeX }}
+        >
+          AMI HK
+        </motion.p>
+        <motion.p
+          aria-hidden
+          className="pointer-events-none absolute bottom-[24%] right-[-2%] hidden whitespace-nowrap text-[7.5vw] font-extralight leading-none tracking-[0.08em] text-white/10 lg:block"
+          style={{ x: chipX }}
+        >
+          MISSION-CRITICAL
+        </motion.p>
+
+        {/* Tagline glass panel, top-left under floating nav */}
+        <motion.div
+          className="liquid-glass liquid-refract absolute left-3 top-[5.5rem] z-20 max-w-[min(30rem,calc(100vw-1.5rem))] rounded-[1.75rem] px-5 py-4 sm:left-5 sm:px-6 sm:py-5"
+          initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : -28, scale: reduce ? 1 : 0.94, filter: reduce ? "none" : "blur(14px)" }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          transition={{ type: "spring", stiffness: 160, damping: 20, delay: 0.1 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <p className="relative z-10 font-mono text-[0.65rem] tracking-[0.32em] text-cyan-200">
+            AMI HK PTY LTD · HONG KONG — ASIA-PACIFIC
+          </p>
+          <p className="relative z-10 mt-2 text-xl font-extralight leading-tight text-white sm:text-[1.7rem]">
+            Engineering the Infrastructure Behind{" "}
+            <span className="font-normal">Mission-Critical Operations</span>
+          </p>
+          <p className="relative z-10 mt-2.5 hidden font-mono text-[0.62rem] tracking-[0.26em] text-white/70 sm:block">
+            DESIGN · SOURCE · INTEGRATE · DELIVER
+          </p>
+        </motion.div>
+
+        {/* Floating HUD chips */}
+        <motion.div
+          aria-hidden
+          className="absolute right-5 top-[5.5rem] z-20 hidden flex-col items-end gap-2 lg:flex"
+          style={{ x: chipX, y: chipY }}
+        >
+          {chips.map((chip, i) => (
+            <motion.span
+              key={chip}
+              className="glass-chip rounded-full px-4 py-2 font-mono text-[0.62rem] tracking-[0.26em] text-white"
+              initial={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : 40, scale: reduce ? 1 : 0.85 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 200, damping: 17, delay: 0.35 + i * 0.12 }}
             >
-              <motion.p
-                className="mb-3 font-mono text-xs tracking-[0.3em] opacity-80"
-                initial={{ opacity: reduce ? 0.8 : 0, y: reduce ? 0 : 12 }}
-                animate={{ opacity: 0.8, y: 0 }}
-                transition={{ ...overshoot, delay: 0.02 }}
-              >
-                {card.kicker}
-              </motion.p>
-              <h1
-                className="flex overflow-hidden whitespace-nowrap font-semibold leading-[0.95] tracking-tight"
-                style={{
-                  fontSize:
-                    card.title.length > 11
-                      ? "clamp(2.4rem,8.4vw,5.75rem)"
-                      : card.title.length > 8
-                        ? "clamp(2.8rem,10vw,6.5rem)"
-                        : "clamp(3.4rem,13vw,7.5rem)",
-                }}
-                aria-label={card.title}
-              >
-                {card.title.split("").map((ch, i) => (
-                  <motion.span
-                    key={i}
-                    aria-hidden
-                    className="inline-block"
-                    initial={{ y: reduce ? 0 : "112%", rotate: reduce ? 0 : 7 }}
-                    animate={{ y: 0, rotate: 0 }}
-                    transition={{ ...overshoot, delay: 0.06 + i * 0.035 }}
-                  >
-                    {ch === " " ? "\u00A0" : ch}
-                  </motion.span>
-                ))}
-              </h1>
-              <motion.p
-                className="mt-3 max-w-md text-base font-light leading-relaxed opacity-90 sm:text-lg"
-                initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 18 }}
-                animate={{ opacity: 0.92, y: 0 }}
-                transition={{ ...overshoot, delay: 0.28 }}
-              >
-                {card.sub}
-              </motion.p>
-            </motion.div>
-          </AnimatePresence>
+              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-cyan-300 align-middle shadow-[0_0_10px_2px_rgba(103,232,249,.9)]" />
+              {chip}
+            </motion.span>
+          ))}
+        </motion.div>
+
+        {/* Sentinel inside a huge liquid-glass orb */}
+        <div className="absolute left-1/2 top-[29%] z-10 aspect-square w-[min(80vw,23rem)] -translate-x-1/2 sm:top-[26%] lg:left-auto lg:right-[4%] lg:top-[14%] lg:w-[min(42vw,35rem)] lg:translate-x-0">
+        <motion.div className="absolute inset-0" style={{ x: orbX, y: orbY }}>
+          <motion.div
+            className="liquid-glass liquid-glass-strong liquid-refract absolute inset-0 rounded-[38%]"
+            initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 0.82, filter: reduce ? "none" : "blur(18px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.2 }}
+          >
+            <div
+              aria-hidden
+              className="absolute inset-[7%] rounded-[38%] border border-white/25"
+              style={{ boxShadow: "inset 0 0 60px rgba(103,232,249,.18), inset 0 1px 0 rgba(255,255,255,.7)" }}
+            />
+            <div className="absolute inset-[3%]">
+              <Sentinel
+                title={card.title}
+                mode={card.sentinel.mode}
+                statuses={card.sentinel.statuses}
+                color={hex(card.sentinel.color)}
+                hot={hex(card.sentinel.hot)}
+                light={card.sentinel.light}
+                reduce={reduce}
+                active={visible}
+                pointerRef={pointerRef}
+              />
+            </div>
+          </motion.div>
+          {/* Orbiting glass satellites */}
+          <motion.span
+            aria-hidden
+            className="glass-chip absolute -left-3 top-[16%] z-20 hidden rounded-full px-3.5 py-2 font-mono text-[0.6rem] tracking-[0.24em] text-white md:block"
+            animate={reduce ? undefined : { y: [0, -10, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          >
+            SENTINEL · LIVE
+          </motion.span>
+          <motion.span
+            aria-hidden
+            className="glass-chip absolute -right-2 bottom-[14%] z-20 hidden rounded-full px-3.5 py-2 font-mono text-[0.6rem] tracking-[0.24em] text-white md:block"
+            animate={reduce ? undefined : { y: [0, 10, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          >
+            TAP TO SCAN
+          </motion.span>
+        </motion.div>
         </div>
+
+        {/* Capability dock: floating liquid glass */}
+        <motion.div
+          className="liquid-glass liquid-glass-strong liquid-refract absolute inset-x-3 bottom-3 z-20 rounded-[2rem] px-5 pb-4 pt-3 sm:inset-x-5 sm:px-7 sm:pb-5"
+          initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 70, scale: reduce ? 1 : 0.96, filter: reduce ? "none" : "blur(16px)" }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          transition={{ type: "spring", stiffness: 150, damping: 19, delay: 0.45 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Progress segments */}
+          <div className="relative z-10 flex gap-1.5">
+            {CARDS.map((c, i) => (
+              <button
+                key={c.title}
+                type="button"
+                aria-label={`Go to card ${i + 1}: ${c.title}`}
+                aria-current={i === index || undefined}
+                onClick={() => goTo(i, true)}
+                className="-my-2 flex h-11 flex-1 cursor-pointer items-center"
+              >
+                <span className="relative h-1 w-full overflow-hidden rounded-full bg-white/25">
+                  <span
+                    className="absolute inset-0 origin-left rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,.8)]"
+                    style={{
+                      transform: `scaleX(${i < index ? 1 : i === index ? (reduce || !autoplay ? 1 : Math.max(progress, 0.04)) : 0})`,
+                    }}
+                  />
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="relative z-10 flex items-end justify-between gap-4">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={index}
+                className="min-w-0"
+                exit={{ opacity: 0, y: reduce ? 0 : -22, filter: reduce ? "none" : "blur(8px)", transition: { duration: 0.18 } }}
+              >
+                <motion.p
+                  className="font-mono text-[0.65rem] tracking-[0.32em] text-cyan-200"
+                  initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...overshoot, delay: 0.02 }}
+                >
+                  {card.kicker}
+                </motion.p>
+                <h1
+                  className="flex overflow-hidden whitespace-nowrap font-semibold leading-[0.95] tracking-tight text-white"
+                  style={{
+                    fontSize:
+                      card.title.length > 11
+                        ? "clamp(2rem,7.6vw,5rem)"
+                        : card.title.length > 8
+                          ? "clamp(2.3rem,9vw,5.75rem)"
+                          : "clamp(2.8rem,11.5vw,6.75rem)",
+                    textShadow: "0 6px 40px rgba(0,0,20,.45)",
+                  }}
+                  aria-label={card.title}
+                >
+                  {card.title.split("").map((ch, i) => (
+                    <motion.span
+                      key={i}
+                      aria-hidden
+                      className="inline-block"
+                      initial={{ y: reduce ? 0 : "112%", rotate: reduce ? 0 : 7, filter: reduce ? "none" : "blur(6px)" }}
+                      animate={{ y: 0, rotate: 0, filter: "blur(0px)" }}
+                      transition={{ ...overshoot, delay: 0.06 + i * 0.035 }}
+                    >
+                      {ch === " " ? "\u00A0" : ch}
+                    </motion.span>
+                  ))}
+                </h1>
+                <motion.p
+                  className="mt-1.5 max-w-xl text-sm font-light leading-snug text-white/90 sm:text-base"
+                  initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...overshoot, delay: 0.26 }}
+                >
+                  {card.sub}
+                </motion.p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="flex shrink-0 flex-col items-end gap-2.5">
+              <p className="font-mono text-sm tabular-nums text-white" aria-hidden>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={index}
+                    className="inline-block"
+                    initial={{ y: reduce ? 0 : 14, opacity: reduce ? 1 : 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: reduce ? 0 : -14, opacity: 0 }}
+                    transition={overshoot}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </motion.span>
+                </AnimatePresence>
+                <span className="text-white/60">{" / "}{String(CARDS.length).padStart(2, "0")}</span>
+              </p>
+              <div className="flex gap-2">
+                <button type="button" aria-label="Previous card" className={controlBtn} onClick={() => goTo(index - 1, true)}>
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5 L8 12 L15 19" /></svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label={autoplay && !reduce ? "Pause auto-play" : "Play auto-play"}
+                  aria-pressed={autoplay && !reduce}
+                  className={controlBtn}
+                  onClick={() => {
+                    setAutoplay((a) => !a);
+                    setHoverPaused(false);
+                    setInteractPaused(false);
+                    elapsed.current = 0;
+                    setProgress(0);
+                  }}
+                >
+                  {autoplay && !reduce ? (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+                  )}
+                </button>
+                <button type="button" aria-label="Next card" className={controlBtn} onClick={() => goTo(index + 1, true)}>
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5 L16 12 L9 19" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </motion.div>
 
-      {/* Persistent header + counter */}
-      <div className="absolute inset-x-0 top-0 px-6 pt-5 sm:px-10">
-        <div className="flex items-center justify-between gap-4">
-          <p className="font-mono text-xs tracking-[0.3em]">AMI HK PTY LTD</p>
-        <p className="font-mono text-sm tabular-nums" aria-hidden>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={index}
-              className="inline-block"
-              initial={{ y: reduce ? 0 : 14, opacity: reduce ? 1 : 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: reduce ? 0 : -14, opacity: 0 }}
-              transition={overshoot}
-            >
-              {String(index + 1).padStart(2, "0")}
-            </motion.span>
-          </AnimatePresence>
-          {" / "}{String(CARDS.length).padStart(2, "0")}
-          </p>
-        </div>
-        <p className="mt-2 max-w-[34rem] text-sm font-light leading-snug opacity-90 sm:text-base">
-          Engineering the Infrastructure Behind Mission-Critical Operations
-        </p>
-      </div>
-
-      {/* Progress segments (also jump controls) */}
-      <div
-        className="absolute inset-x-0 top-[7.25rem] flex gap-1.5 px-6 sm:top-28 sm:px-10"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {CARDS.map((c, i) => (
-          <button
-            key={c.title}
-            type="button"
-            aria-label={`Go to card ${i + 1}: ${c.title}`}
-            aria-current={i === index || undefined}
-            onClick={() => goTo(i, true)}
-            className="flex h-11 flex-1 cursor-pointer items-center"
-          >
-            <span className="relative h-1 w-full overflow-hidden rounded-full bg-current/25">
-              <span
-                className="absolute inset-0 origin-left rounded-full bg-current"
-                style={{
-                  transform: `scaleX(${i < index ? 1 : i === index ? (reduce || !autoplay ? 1 : Math.max(progress, 0.04)) : 0})`,
-                }}
-              />
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* Mono footer + controls */}
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-5 sm:px-10">
-        <p className="hidden font-mono text-[0.65rem] leading-relaxed tracking-[0.22em] opacity-80 sm:block">
-          AMI HK PTY LTD · HONG KONG — ASIA-PACIFIC
-          <br />
-          TAP / ARROW KEYS TO EXPLORE CAPABILITIES
-        </p>
-        <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          <button type="button" aria-label="Previous card" className={controlBtn} onClick={() => goTo(index - 1, true)}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5 L8 12 L15 19" /></svg>
-          </button>
-          <button
-            type="button"
-            aria-label={autoplay && !reduce ? "Pause auto-play" : "Play auto-play"}
-            aria-pressed={autoplay && !reduce}
-            className={controlBtn}
-            onClick={() => {
-              setAutoplay((a) => !a);
-              setHoverPaused(false);
-              setInteractPaused(false);
-              elapsed.current = 0;
-              setProgress(0);
-            }}
-          >
-            {autoplay && !reduce ? (
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
-            ) : (
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
-            )}
-          </button>
-          <button type="button" aria-label="Next card" className={controlBtn} onClick={() => goTo(index + 1, true)}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5 L16 12 L9 19" /></svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Announce manual changes only; auto-advance stays silent. */}
       <p className="sr-only" role="status">{announce}</p>
     </section>
   );

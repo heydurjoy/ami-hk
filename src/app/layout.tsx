@@ -36,10 +36,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        {/* Liquid-glass refraction filter (Chromium backdrop-filter);
+            other browsers keep the plain blur material. */}
+        <svg aria-hidden width="0" height="0" style={{ position: "absolute" }}>
+          <defs>
+            <filter id="liquid-refraction" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+              <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
+              <feDisplacementMap in="SourceGraphic" in2="soft" scale="26" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
         <Providers>
           <Nav />
           <main>{children}</main>
-          <footer className="shell border-t border-line py-12 text-sm text-faint">
+          <footer className="relative overflow-clip border-t border-white/10 bg-gradient-to-br from-[#0a1e46] via-[#04102e] to-[#02181f] py-12 text-sm text-faint"><div className="shell">
             <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-8">
               <div>
                 <p className="text-base font-semibold tracking-[0.18em] text-ink">
@@ -59,7 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <a
                     key={l.href}
                     href={l.href}
-                    className="rounded-sm text-soft transition-colors duration-[var(--duration-micro)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+                    className="rounded-sm text-soft transition-colors duration-[var(--duration-micro)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
                   >
                     {l.label}
                   </a>
@@ -67,6 +78,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </nav>
             </div>
             <p className="mt-10">© 2026 AMI HK PTY LTD</p>
+            </div>
           </footer>
         </Providers>
       </body>

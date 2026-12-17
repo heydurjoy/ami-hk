@@ -2,55 +2,60 @@
 @import "lenis/dist/lenis.css";
 
 /* ------------------------------------------------------------------ */
-/* Design system: one palette, one type scale, one spacing rhythm,     */
-/* one motion scale. Tokens here mirror src/lib/motion.ts.             */
+/* 2027 liquid-glass design system: dark immersive colour fields,      */
+/* translucent layered glass, specular rims, dense composition.       */
+/* Tokens mirror src/lib/motion.ts.                                    */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-paper: #fafaf9;
-  --color-ink: #292524;
-  --color-soft: #57534e;
-  --color-muted: #78716c;
-  --color-faint: #a8a29e;
-  --color-line: #e7e5e4;
-  --color-accent: #0f766e;
-  --color-accent-bright: #14b8a6;
+  --color-paper: #04091a;
+  --color-ink: #f4f8ff;
+  --color-soft: #c9d6ee;
+  --color-muted: #a3b4d4;
+  --color-faint: #7e92b8;
+  --color-line: rgba(255, 255, 255, 0.14);
+  --color-accent: #22d3ee;
+  --color-accent-bright: #67e8f9;
 
-  --radius-card: 1rem;
-  --radius-panel: 1.75rem;
+  --radius-card: 1.5rem;
+  --radius-panel: 2.25rem;
 
   --ease-out-house: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  color-scheme: light;
-  /* Motion tokens (mirror src/lib/motion.ts) */
+  color-scheme: dark;
   --duration-micro: 180ms;
   --duration-standard: 350ms;
   --duration-expressive: 700ms;
   --ease-out-house: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Layout tokens: equal left/right edges on every section, every page */
-  --shell-max: 48rem;
-  --shell-pad: 1.5rem;
+  --shell-max: 76rem;
+  --shell-pad: clamp(1rem, 4vw, 2.5rem);
+  /* Pointer position for specular sheen (set by hero). */
+  --mx: 50%;
+  --my: 35%;
 }
 
 html { scroll-behavior: auto; }
 body {
-  background: var(--color-paper);
+  background:
+    radial-gradient(90% 60% at 85% -5%, rgba(34, 211, 238, 0.16), transparent 60%),
+    radial-gradient(70% 50% at 0% 30%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(80% 60% at 100% 90%, rgba(20, 184, 166, 0.12), transparent 60%),
+    #04091a;
   color: var(--color-ink);
   font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 300;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
-::selection { background: #99f6e4; }
+::selection { background: rgba(34, 211, 238, 0.45); color: #fff; }
 
-/* Visible, consistent keyboard focus — state feedback, not decoration. */
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* The shell: one container, identical edges everywhere. */
 .shell {
   margin-inline: auto;
   width: 100%;
@@ -58,50 +63,128 @@ body {
   padding-inline: var(--shell-pad);
 }
 
-/* One section per screen: each idea gets a full stage, centred. */
+/* Dense sections: no 100vh white bands, rich alternating colour fields. */
 .stage {
-  min-height: 100svh;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-block: 6rem;
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: clip;
+}
+main > section.stage:nth-of-type(odd) {
+  background:
+    radial-gradient(60% 90% at 100% 0%, rgba(99, 102, 241, 0.20), transparent 62%),
+    radial-gradient(50% 80% at 0% 100%, rgba(34, 211, 238, 0.13), transparent 60%),
+    linear-gradient(160deg, rgba(13, 28, 64, 0.55), rgba(4, 9, 26, 0.2));
+}
+main > section.stage:nth-of-type(even) {
+  background:
+    radial-gradient(55% 85% at 0% 0%, rgba(20, 184, 166, 0.16), transparent 60%),
+    radial-gradient(65% 90% at 100% 100%, rgba(217, 119, 6, 0.10), transparent 62%),
+    linear-gradient(200deg, rgba(8, 47, 73, 0.5), rgba(4, 9, 26, 0.25));
 }
 
-/* Type scale */
+main > section.stage:first-of-type { padding-top: 9rem; }
 .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.25em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-accent-bright);
 }
 .title {
-  font-size: clamp(1.875rem, 5vw, 2.25rem);
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
   font-weight: 200;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 .lede {
   font-size: 1.125rem;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--color-muted);
 }
 
-/* Frosted glass with rim light (glass-pill morph). */
+/* ------------------------------------------------------------------ */
+/* Liquid glass material                                               */
+/* ------------------------------------------------------------------ */
+.liquid-glass,
 .glass {
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05) 42%, rgba(255,255,255,0.10) 78%, rgba(255,255,255,0.03));
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
-    0 24px 60px rgba(41, 37, 36, 0.12);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 1.5px 0 0 rgba(165, 243, 252, 0.35),
+    inset -1.5px 0 0 rgba(249, 168, 212, 0.22),
+    inset 0 -14px 28px rgba(255, 255, 255, 0.07),
+    inset 0 14px 28px rgba(255, 255, 255, 0.05),
+    0 30px 70px rgba(0, 0, 10, 0.45);
+}
+/* Specular sheen that follows the pointer (hero sets --mx/--my). */
+.liquid-glass::after,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(255,255,255,0.28), transparent 55%),
+    linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.13) 45%, transparent 60%);
+  mix-blend-mode: screen;
+}
+.liquid-glass-strong {
+  background:
+    linear-gradient(140deg, rgba(255,255,255,0.22), rgba(255,255,255,0.07) 45%, rgba(103,232,249,0.10) 80%, rgba(255,255,255,0.04));
+  backdrop-filter: blur(30px) saturate(200%) brightness(1.12);
+  -webkit-backdrop-filter: blur(30px) saturate(200%) brightness(1.12);
+}
+/* Refraction: SVG displacement on backdrop where supported (Chromium);
+   everywhere else the plain liquid-glass blur above remains. */
+@supports (backdrop-filter: url("#liquid-refraction")) {
+  .liquid-refract {
+    backdrop-filter: url("#liquid-refraction") blur(14px) saturate(190%) brightness(1.1);
+  }
+}
+.glass-chip {
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    inset 0 -8px 16px rgba(255,255,255,0.06),
+    0 14px 34px rgba(0, 0, 12, 0.35);
+}
+.glass-card {
+  background: linear-gradient(150deg, rgba(255,255,255,0.10), rgba(255,255,255,0.035) 55%, rgba(103,232,249,0.06));
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.55),
+    inset 0 -12px 24px rgba(255,255,255,0.04),
+    0 24px 50px rgba(0, 0, 12, 0.35);
+}
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.20);
+}
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(85% 80% at 50% 42%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(85% 80% at 50% 42%, black 30%, transparent 100%);
 }
 
-/* Cross-document View Transitions: page changes fade/slide in Chromium,
-   plain navigation everywhere else. Works because pages are static files.
-   Entrance standard duration; exit ~0.7× (entrance/exit symmetry rule). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) {
   animation: vt-out calc(var(--duration-standard) * 0.7) ease both;
@@ -109,16 +192,14 @@ body {
 ::view-transition-new(root) {
   animation: vt-in var(--duration-standard) var(--ease-out-house) both;
 }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px) scale(0.995); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px) scale(1.005); } }
 
-/* --- Native CSS scroll-driven animations (zero JS) --- */
 @keyframes css-rise {
   from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes css-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-/* Fallback first: content is fully visible with no support. */
 .css-reveal { opacity: 1; }
 .css-progress { transform-origin: left; }
 @supports (animation-timeline: view()) {

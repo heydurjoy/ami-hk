@@ -37,6 +37,7 @@ export default function Home() {
       {/* Positioning */}
       <section className="stage" aria-label="About AMI HK">
         <div className="shell">
+          <div className="liquid-glass rounded-[2.5rem] px-6 py-10 sm:px-12">
           <p className="eyebrow mb-3">AMI HK PTY LTD · Hong Kong — Asia-Pacific</p>
           <h2 className="title mb-6">
             Engineering the infrastructure behind mission-critical operations.
@@ -55,6 +56,7 @@ export default function Home() {
             delivery chain, from the first requirements conversation to
             long-term operational support.
           </p>
+          </div>
         </div>
       </section>
 

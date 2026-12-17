@@ -153,15 +153,15 @@ export default function GlassPill() {
   const morphTransition = reduce ? { duration: 0 } : spring.morph;
 
   const chip = (active: boolean) =>
-    `relative min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm transition-colors duration-[var(--duration-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+    `relative min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm transition-colors duration-[var(--duration-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
       active
-        ? "text-white"
-        : "border border-white/70 bg-white/45 text-slate-700 hover:bg-white/70"
+        ? "font-normal text-slate-950"
+        : "glass-chip text-white hover:bg-white/20"
     }`;
 
   return (
     <div
-      className="relative flex min-h-[30rem] items-center justify-center overflow-hidden rounded-panel px-6 py-16"
+      className="relative flex min-h-[26rem] items-center justify-center overflow-hidden rounded-[2.5rem] px-6 py-12"
       style={{ perspective: 900 }}
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== "mouse") return;
@@ -175,12 +175,12 @@ export default function GlassPill() {
       }}
     >
       {/* Cool blurred backdrop so the glass has something to refract. */}
-      <div aria-hidden className="absolute inset-0 bg-[#eef2f5]" />
-      <div aria-hidden className="absolute -left-16 top-6 h-56 w-56 rounded-full bg-sky-200/60 blur-3xl" />
-      <div aria-hidden className="absolute -right-10 bottom-0 h-64 w-64 rounded-full bg-teal-200/60 blur-3xl" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-[#0b2a5e] via-[#062a4a] to-[#04303a]" />
+      <div aria-hidden className="absolute -left-16 top-6 h-56 w-56 rounded-full bg-cyan-400/35 blur-3xl" />
+      <div aria-hidden className="absolute -right-10 bottom-0 h-64 w-64 rounded-full bg-teal-300/30 blur-3xl" />
       <motion.div
         aria-hidden
-        className="absolute left-1/3 top-10 h-32 w-32 rounded-full bg-indigo-200/50 blur-3xl"
+        className="absolute left-1/3 top-10 h-32 w-32 rounded-full bg-indigo-400/35 blur-3xl"
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, 24, 0] }}
         transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -208,14 +208,14 @@ export default function GlassPill() {
               style={{ borderRadius: 999 }}
               whileHover={reduce ? undefined : { scale: 1.04 }}
               whileTap={{ scale: 0.95 }}
-              className="glass flex min-h-12 max-w-[calc(100vw-4rem)] cursor-pointer items-center gap-3 px-6 py-3 text-left text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              className="glass flex min-h-12 max-w-[calc(100vw-4rem)] cursor-pointer items-center gap-3 px-6 py-3 text-left text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
               <motion.span layout="position" className="text-base">
                 {shaped ? (
                   <>
-                    Start a project <span className="text-slate-400">·</span>{" "}
-                    <span className="text-slate-600">{summary}</span>
-                    {copyState === "copied" && <span className="text-teal-700"> · copied</span>}
+                    Start a project <span className="text-cyan-200/60">·</span>{" "}
+                    <span className="text-cyan-50/85">{summary}</span>
+                    {copyState === "copied" && <span className="text-cyan-300"> · copied</span>}
                   </>
                 ) : (
                   "Start a project"
@@ -224,7 +224,7 @@ export default function GlassPill() {
               <motion.span
                 layout="position"
                 aria-hidden
-                className="shrink-0 text-teal-700"
+                className="shrink-0 text-cyan-300"
                 animate={reduce ? undefined : { x: [0, 4, 0] }}
                 transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
               >
@@ -240,7 +240,7 @@ export default function GlassPill() {
               layoutId="glass-shell"
               transition={morphTransition}
               style={{ borderRadius: 28 }}
-              className="glass w-[min(26rem,calc(100vw-4rem))] p-7 text-slate-800"
+              className="glass w-[min(26rem,calc(100vw-4rem))] rounded-[2rem] p-7 text-white"
             >
               <motion.div initial="hidden" animate="show" exit="exit" className="space-y-5">
                 <motion.div custom={0} variants={rowVariants} className="flex items-start justify-between gap-4">
@@ -248,7 +248,7 @@ export default function GlassPill() {
                     <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-extralight outline-none">
                       Start a project
                     </h3>
-                    <p className="mt-1 text-sm font-light text-slate-500">
+                    <p className="mt-1 text-sm font-light text-cyan-100/70">
                       Shape an enquiry, then copy the summary to send through your usual channel.
                     </p>
                   </div>
@@ -256,7 +256,7 @@ export default function GlassPill() {
                     type="button"
                     onClick={close}
                     aria-label="Close enquiry details"
-                    className="-mr-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg text-slate-500 transition-colors duration-[var(--duration-micro)] hover:bg-white/60 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                    className="-mr-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg text-cyan-100/70 transition-colors duration-[var(--duration-micro)] hover:bg-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                   >
                     ×
                   </button>
@@ -264,7 +264,7 @@ export default function GlassPill() {
 
                 {/* Project type chips */}
                 <motion.div custom={1} variants={rowVariants}>
-                  <p id="project-type-label" className="mb-2 text-slate-500">Project type</p>
+                  <p id="project-type-label" className="mb-2 text-cyan-100/70">Project type</p>
                   <div className="flex flex-wrap gap-2" role="group" aria-labelledby="project-type-label">
                     {PROJECT_TYPES.map((t) => {
                       const active = t === projectType;
@@ -282,7 +282,7 @@ export default function GlassPill() {
                             <motion.span
                               layoutId="project-type-chip"
                               transition={reduce ? { duration: 0 } : spring.snappy}
-                              className="absolute inset-0 rounded-full bg-slate-900"
+                              className="absolute inset-0 rounded-full bg-cyan-400"
                             />
                           )}
                           <span className="relative">{t}</span>
@@ -294,7 +294,7 @@ export default function GlassPill() {
 
                 {/* Timeline chips */}
                 <motion.div custom={2} variants={rowVariants}>
-                  <p id="timeline-label" className="mb-2 text-slate-500">Timeline</p>
+                  <p id="timeline-label" className="mb-2 text-cyan-100/70">Timeline</p>
                   <div className="flex flex-wrap gap-2" role="group" aria-labelledby="timeline-label">
                     {TIMELINES.map((t) => {
                       const active = t === timeline;
@@ -312,7 +312,7 @@ export default function GlassPill() {
                             <motion.span
                               layoutId="timeline-chip"
                               transition={reduce ? { duration: 0 } : spring.snappy}
-                              className="absolute inset-0 rounded-full bg-teal-800"
+                              className="absolute inset-0 rounded-full bg-teal-400"
                             />
                           )}
                           <span className="relative">{t}</span>
@@ -324,7 +324,7 @@ export default function GlassPill() {
 
                 {/* Sites stepper */}
                 <motion.div custom={3} variants={rowVariants} className="flex items-center justify-between">
-                  <span id="sites-label" className="text-slate-500">Sites</span>
+                  <span id="sites-label" className="text-cyan-100/70">Sites</span>
                   <div className="flex items-center gap-2" role="group" aria-labelledby="sites-label">
                     <motion.button
                       type="button"
@@ -333,7 +333,7 @@ export default function GlassPill() {
                       onClick={() => changeSites(-1)}
                       whileTap={{ scale: 0.9 }}
                       transition={spring.snappy}
-                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white/50 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-35"
+                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full glass-chip text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       −
                     </motion.button>
@@ -347,7 +347,7 @@ export default function GlassPill() {
                       onClick={() => changeSites(1)}
                       whileTap={{ scale: 0.9 }}
                       transition={spring.snappy}
-                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white/50 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-35"
+                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full glass-chip text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       +
                     </motion.button>
@@ -356,7 +356,7 @@ export default function GlassPill() {
 
                 <motion.div custom={4} variants={rowVariants} aria-hidden>
                   <motion.div
-                    className="h-[3px] origin-left rounded bg-teal-600/80"
+                    className="h-[3px] origin-left rounded bg-cyan-300/90"
                     initial={{ scaleX: reduce ? 1 : 0 }}
                     animate={{ scaleX: 1 }}
                     transition={reduce ? { duration: 0 } : { ...spring.gentle, delay: 0.35 }}
@@ -364,7 +364,7 @@ export default function GlassPill() {
                 </motion.div>
 
                 <motion.div custom={5} variants={rowVariants}>
-                  <p className="mb-3 text-center text-sm text-slate-600" aria-live="polite">
+                  <p className="mb-3 text-center text-sm text-cyan-50/85" aria-live="polite">
                     {summary}
                   </p>
                   <motion.button
@@ -373,15 +373,15 @@ export default function GlassPill() {
                     whileHover={reduce ? undefined : { scale: 1.02 }}
                     whileTap={{ scale: 0.96 }}
                     transition={spring.snappy}
-                    className={`w-full min-h-12 cursor-pointer rounded-full px-5 py-3 text-sm text-white transition-colors duration-[var(--duration-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                      copyState === "copied" ? "bg-teal-700" : "bg-slate-900 hover:bg-teal-800"
+                    className={`w-full min-h-12 cursor-pointer rounded-full px-5 py-3 text-sm text-white transition-colors duration-[var(--duration-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                      copyState === "copied" ? "bg-teal-400" : "bg-cyan-400 hover:bg-teal-400"
                     }`}
                   >
                     {copyState === "copied"
                       ? "Copied ✓ — enquiry summary ready to paste"
                       : "Copy enquiry summary"}
                   </motion.button>
-                  <p className="mt-3 text-center text-xs text-slate-500" role="status">
+                  <p className="mt-3 text-center text-xs text-cyan-100/70" role="status">
                     {copyState === "failed"
                       ? "Copying did not work in this browser — the summary above is yours to note down."
                       : "Nothing is sent from this page — copying is all this does. Esc closes."}

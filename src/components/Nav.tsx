@@ -12,7 +12,7 @@ const links = [
 ];
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300";
 
 export default function Nav() {
   const reduce = useReducedMotion();
@@ -25,24 +25,24 @@ export default function Nav() {
         className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-accent-bright"
         style={{ scaleX }}
       />
-      <header className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
+      <header className="liquid-glass liquid-refract fixed inset-x-3 top-3 z-50 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-full px-5 py-2.5 text-white sm:inset-x-5">
         <a
           href="/"
           aria-label="AMI HK PTY LTD — home"
-          className={`rounded-sm text-base font-semibold tracking-[0.18em] text-ink transition-colors duration-[var(--duration-micro)] hover:text-accent ${focusRing}`}
+          className={`rounded-sm relative z-10 text-base font-semibold tracking-[0.18em] text-white transition-colors duration-[var(--duration-micro)] hover:text-cyan-200 ${focusRing}`}
         >
           AMI HK{" "}
-          <span className="font-light tracking-[0.24em] text-muted">PTY LTD</span>
+          <span className="font-light tracking-[0.24em] text-cyan-100/70">PTY LTD</span>
         </a>
         <nav
           aria-label="Main"
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm sm:gap-x-6"
+          className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:gap-x-5"
         >
           {links.map((l) => (
             <motion.a
               key={l.href}
               href={l.href}
-              className={`rounded-sm py-1 text-soft transition-colors duration-[var(--duration-micro)] hover:text-ink ${focusRing}`}
+              className={`flex min-h-11 items-center rounded-full px-2 py-1 text-cyan-50/85 transition-colors duration-[var(--duration-micro)] hover:bg-white/10 hover:text-white ${focusRing}`}
               whileHover={reduce ? undefined : { y: -1 }}
               whileTap={{ scale: 0.97 }}
               transition={spring.snappy}
@@ -52,7 +52,7 @@ export default function Nav() {
           ))}
           <motion.a
             href="/#enquiry"
-            className={`inline-flex min-h-10 items-center rounded-full bg-slate-900 px-4 py-2 text-white transition-colors duration-[var(--duration-micro)] hover:bg-teal-800 ${focusRing}`}
+            className={`glass-chip inline-flex min-h-11 items-center rounded-full px-4 py-2 font-normal text-white transition-colors duration-[var(--duration-micro)] hover:bg-white/20 ${focusRing}`}
             whileHover={reduce ? undefined : { y: -1, scale: 1.03 }}
             whileTap={{ scale: 0.96 }}
             transition={spring.snappy}

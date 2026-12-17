@@ -20,10 +20,19 @@ auto-deploy.)
   three.js): living colour field behind the capability reel, palette
   lerps per card, pointer parallax, DPR-capped, pauses off-screen,
   CSS-gradient fallback, reduced-motion safe
+- Liquid-glass material system (`src/app/globals.css`): backdrop
+  blur+saturate, specular rims/sheen following the pointer, chromatic
+  edge hints, SVG `feDisplacementMap` refraction on hero/nav glass
+  where `backdrop-filter: url()` is supported (Chromium), plain blur
+  fallback elsewhere
 
 ## Site map
 
-- `/` — capability reel hero (ICT EPC / Cybersecurity / DAS & Telecom /
+- `/` — 2027 liquid-glass hero: full-bleed WebGL shader field, giant
+  outlined AMI HK type behind layered glass, Sentinel particle guardian
+  inside a liquid-glass orb (gaze tracking, tap-to-scan), floating HUD
+  chips and a liquid-glass capability dock (ICT EPC / Cybersecurity /
+  DAS & Telecom /
   Integration / Sourcing / Support), positioning, capabilities selector,
   mission-critical stack, delivery model, SOC/SIEM/SOR loop, markets,
   why AMI HK, vision/mission, glass-pill enquiry morph
