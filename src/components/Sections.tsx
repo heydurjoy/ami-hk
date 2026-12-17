@@ -56,15 +56,18 @@ function SectionHead({
       initial="hidden"
       whileInView="show"
       viewport={viewport}
+      className="grid items-end gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16"
     >
-      <motion.p variants={fadeUp} className="eyebrow mb-6">
-        {eyebrow}
-      </motion.p>
-      <motion.h2 variants={fadeUp} className="title max-w-xl">
-        {title}
-      </motion.h2>
+      <div>
+        <motion.p variants={fadeUp} className="eyebrow mb-5">
+          {eyebrow}
+        </motion.p>
+        <motion.h2 variants={fadeUp} className="title max-w-2xl">
+          {title}
+        </motion.h2>
+      </div>
       {lede ? (
-        <motion.p variants={fadeUp} className="lede mt-5 max-w-xl">
+        <motion.p variants={fadeUp} className="lede max-w-xl lg:pb-2">
           {lede}
         </motion.p>
       ) : null}
@@ -178,7 +181,7 @@ export function CapabilitiesSection() {
             })}
           </motion.ul>
 
-          <div className="relative min-h-64" aria-live="polite">
+          <div className="glass-card relative min-h-64 rounded-card p-7 sm:p-9" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={capability.name}
@@ -295,10 +298,9 @@ export function StackSection() {
           {stackLayers.map((layer, i) => (
             <li
               key={layer.name}
-              className="stack-layer flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-card glass-card px-6 py-5"
-              style={{ marginLeft: `${i * 0.75}rem` }}
+              className="stack-layer grid items-baseline gap-x-8 gap-y-1 rounded-card glass-card px-6 py-5 sm:grid-cols-[16rem_1fr]"
             >
-              <span className="w-40 shrink-0 text-xl font-extralight text-ink">
+              <span className="text-xl font-extralight text-ink">
                 {layer.name}
               </span>
               <span className="text-soft">{layer.line}</span>
@@ -336,8 +338,8 @@ const deliveryGates = [
   "Discover",
   "Design",
   "Source",
-  "Deliver",
   "Integrate",
+  "Deliver",
   "Verify",
   "Operate",
 ] as const;
@@ -483,8 +485,8 @@ function CyberLoopVisual() {
               cx={x}
               cy={y}
               r="31"
-              fill="white"
-              stroke="var(--color-line)"
+              fill="rgba(10,28,64,0.9)"
+              stroke="rgba(103,232,249,0.45)"
               strokeWidth="1"
             />
             <text
@@ -662,7 +664,7 @@ export function MarketsSection() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: duration.standard, ease: easeOut }}
-                      className="max-w-xl pb-7 leading-relaxed text-muted"
+                      className="max-w-3xl pb-7 leading-relaxed text-muted"
                     >
                       {market.line}
                     </motion.p>
@@ -722,7 +724,7 @@ export function WhySection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mt-10 grid gap-x-14 sm:grid-cols-2"
+          className="mt-10 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3"
         >
           {whyPoints.map((point) => (
             <motion.li key={point.title} variants={fadeUp} className="border-t border-line py-6">
@@ -749,7 +751,7 @@ export function VisionSection() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="mx-auto max-w-2xl text-center"
+          className="mx-auto max-w-4xl text-center"
         >
           <motion.p variants={fadeUp} className="eyebrow mb-8">
             Vision &amp; mission

@@ -95,8 +95,8 @@ void main() {
   float delay = a_meta.z;
   float size = a_meta.w;
   vec2 p = a_target;
-  float alpha = 0.62;
-  float bright = 0.06;
+  float alpha = 0.95;
+  float bright = 0.28;
 
   float is_head = step(kind, 2.5);
   float is_optic = step(0.5, kind) * step(kind, 1.5);
@@ -108,17 +108,17 @@ void main() {
     // Orbit ring A: wide ellipse, clockwise.
     p = rot(p, u_time * 0.35);
     p = vec2(p.x * 0.94, p.y * 0.30 - 0.05);
-    alpha = 0.45;
+    alpha = 0.8;
   } else if (kind > 3.5 && kind < 4.5) {
     // Orbit ring B: tighter tilted ellipse, counter-rotating.
     p = rot(p, -u_time * 0.22 + 1.3);
     p = vec2(p.x * 0.82, p.y * 0.42);
     p = rot(p, -0.28);
-    alpha = 0.38;
+    alpha = 0.7;
   } else if (kind > 4.5 && kind < 5.5) {
     // HUD dial ticks: near-circular, very slow drift.
     p = rot(p, u_time * 0.05);
-    alpha = 0.4;
+    alpha = 0.75;
   } else if (is_scan > 0.5) {
     // Two expanding radar rings (split by seed).
     float ring_r = u_scan * (seed < 0.5 ? 1.3 : 0.92);
@@ -127,7 +127,7 @@ void main() {
     alpha = u_scan < 0.0 ? 0.0 : (1.0 - u_scan) * 0.9;
     bright = 0.65;
   } else if (is_dust > 0.5) {
-    alpha = 0.18;
+    alpha = 0.35;
     bright = 0.0;
   }
 
@@ -574,9 +574,9 @@ export default function Sentinel(props: Props) {
     const small =
       window.innerWidth < 640 ||
       (window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 900);
-    let particleCount = small ? 450 : 900;
+    let particleCount = small ? 1500 : 2800;
     if ((navigator.hardwareConcurrency || 8) <= 4) {
-      particleCount = Math.min(particleCount, 650);
+      particleCount = Math.min(particleCount, 1800);
     }
     const particleData = buildParticles(particleCount);
     const lineData = buildLines();
@@ -704,7 +704,7 @@ export default function Sentinel(props: Props) {
       gl.uniform1f(uniforms.u_pulse, opts.pulse);
       gl.uniform1f(uniforms.u_dpr, canvas.width / cssW);
       gl.uniform1f(uniforms.u_point_scale,
-        Math.min(1.25, Math.max(0.75, cssH / 330)));
+        Math.min(2.4, Math.max(1.5, cssH / 210)));
       gl.uniform2f(uniforms.u_pointer, opts.pointer.x, opts.pointer.y);
       gl.uniform2f(uniforms.u_scale,
         Math.min(1, 1 / aspect), Math.min(1, aspect));
@@ -713,7 +713,7 @@ export default function Sentinel(props: Props) {
 
       // Wireframe HUD geometry first, particles over it.
       gl.uniform1f(uniforms.u_is_point, 0);
-      gl.uniform1f(uniforms.u_alpha_mul, 0.55);
+      gl.uniform1f(uniforms.u_alpha_mul, 0.95);
       bind(lineBuffer);
       for (const range of lineData.ranges) {
         const mode =
@@ -899,11 +899,26 @@ export default function Sentinel(props: Props) {
         transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
       />
 
+      {/* Designed fallback: visible until WebGL draws, and if it never can */}
+      <svg aria-hidden viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" style={{ opacity: ready ? 0 : 1, transition: "opacity 500ms ease", color: dot }}>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="3 6" />
+        <ellipse cx="100" cy="104" rx="92" ry="30" fill="none" stroke="currentColor" strokeOpacity="0.55" />
+        <ellipse cx="100" cy="100" rx="80" ry="42" fill="none" stroke="currentColor" strokeOpacity="0.4" transform="rotate(-16 100 100)" />
+        <polygon points="48,62 68,34 100,26 132,34 152,62 140,116 118,146 100,156 82,146 60,116" fill="rgba(8,25,55,.55)" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.6" />
+        <polygon points="60,68 76,46 100,40 124,46 140,68 130,110 112,134 100,142 88,134 70,110" fill="none" stroke="currentColor" strokeOpacity="0.5" />
+        <circle cx="79" cy="86" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="121" cy="86" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="79" cy="86" r="4.5" fill="#ffffff" />
+        <circle cx="121" cy="86" r="4.5" fill="#ffffff" />
+        <polygon points="100,104 114,122 100,140 86,122" fill="none" stroke="#ffffff" strokeOpacity="0.95" strokeWidth="1.8" />
+        <circle cx="100" cy="122" r="4" fill="#ffffff" />
+      </svg>
+
       <canvas
         ref={canvasRef}
         aria-hidden
         data-webgl="sentinel"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
         style={{ opacity: ready ? 1 : 0, transition: "opacity 700ms ease" }}
       />
 
@@ -917,7 +932,7 @@ export default function Sentinel(props: Props) {
 
       <p
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/10 px-3 py-1 font-mono text-[0.6rem] tracking-[0.25em] opacity-80 backdrop-blur-sm"
+        className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap z-20 rounded-full bg-[#04122e]/80 px-3 py-1 font-mono text-[0.6rem] tracking-[0.25em] text-cyan-100 backdrop-blur-sm"
       >
         SENTINEL · MISSION-CRITICAL SYSTEMS
       </p>
@@ -936,7 +951,7 @@ export default function Sentinel(props: Props) {
       {/* HUD mode / scan status pill (visual; announced via live region) */}
       <p
         aria-hidden
-        className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-current/30 bg-black/15 px-3.5 py-1.5 font-mono text-[0.62rem] tracking-[0.22em] backdrop-blur-md"
+        className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/30 bg-[#04122e]/85 px-3.5 py-1.5 text-white font-mono text-[0.62rem] tracking-[0.22em] backdrop-blur-md"
       >
         <span
           className="h-1.5 w-1.5 rounded-full"
